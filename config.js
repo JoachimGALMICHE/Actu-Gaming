@@ -29,13 +29,13 @@ window.SITE = {
     survie:         { nom: "Survie",       texte: "Récolter, s'abriter et tenir un jour de plus." }
   },
 
-  // 5. La base Firebase : à remplir avec VOTRE nouveau projet (voir LISEZ-MOI.md).
+  // 5. La base Firebase : reliée au projet site-gaming-89770.
   firebase: {
-    apiKey: "A_REMPLIR",
-    authDomain: "A_REMPLIR.firebaseapp.com",
-    projectId: "A_REMPLIR",
-    storageBucket: "A_REMPLIR.firebasestorage.app",
-    messagingSenderId: "A_REMPLIR",
-    appId: "A_REMPLIR"
+    apiKey: "AIzaSyCn60-s7_bBeG8j30BoOYH1QKkvHCeGyJs",
+    authDomain: "site-gaming-89770.firebaseapp.com",
+    projectId: "site-gaming-89770",
+    storageBucket: "site-gaming-89770.firebasestorage.app",
+    messagingSenderId: "855256137615",
+    appId: "1:855256137615:web:9b1894f94963e7702c95fa"
   }
 };

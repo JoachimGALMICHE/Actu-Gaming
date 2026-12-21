@@ -14,15 +14,11 @@ Les couleurs et les polices sont au début de `style.css`.
 Palette : orange doux #E8A477, pêche clair #F3D5B8, crème #F5EFE6, brun taupe #887568, brun profond #332D29.
 Polices : Manrope pour les titres, Inter pour les textes, les menus et les boutons.
 
-## Relier votre base (comptes, articles, commentaires)
-Le site n'est volontairement plus relié à la base de L'Œil d'Euclide. Il lui faut son propre projet.
-
-1. Sur https://console.firebase.google.com, créez un projet.
-2. Dans Authentication, activez la connexion « E-mail / Mot de passe ».
-3. Dans Firestore Database, créez une base en mode production.
-4. Dans Firestore, onglet Règles, collez le contenu de `firestore.rules` et publiez. Cette étape est indispensable : ces règles protègent les comptes et les articles.
-5. Dans les paramètres du projet, ajoutez une application Web. Copiez les valeurs données dans la partie `firebase` de `config.js`.
-6. Dans `.firebaserc`, remplacez `A_REMPLIR` par l'identifiant du projet.
+## La base (comptes, articles, commentaires)
+Le site est relié au projet Firebase `site-gaming-89770`. À vérifier dans la console Firebase :
+1. Authentication : la connexion « E-mail / Mot de passe » est activée.
+2. Firestore Database : la base est créée.
+3. Firestore, onglet Règles : le contenu de `firestore.rules` est collé et publié. Indispensable : ces règles protègent les comptes et les articles.
 
 ## Créer le premier administrateur
 1. Inscrivez-vous sur le site, page Connexion, onglet Inscription.
