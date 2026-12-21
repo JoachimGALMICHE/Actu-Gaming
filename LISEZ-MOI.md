@@ -1,17 +1,19 @@
-# Mode d'emploi
+# LevelUP : mode d'emploi
 
 ## Voir le site tout de suite
 Décompressez le dossier et double-cliquez sur `index.html`. Les articles d'exemple s'affichent sans rien installer.
 
 ## Changer le nom, les rubriques ou les types de jeu
 Tout est dans `config.js` :
-- `nom` : le nom du site, repris sur toutes les pages. Mettez `nomProvisoire: false` pour retirer l'étiquette.
+- `nom` : le nom du site, repris sur toutes les pages.
 - `rubriques` et `types` : ajoutez, retirez ou renommez. Une fois le site en ligne, ne changez que `nom`, pas le mot de gauche.
 - `exemples: false` : masque les articles inventés.
 - `email` : l'adresse affichée sur la page Contact.
 
 Les couleurs et les polices sont au début de `style.css`.
 Palette : orange doux #E8A477, pêche clair #F3D5B8, crème #F5EFE6, brun taupe #887568, brun profond #332D29.
+L'icône de l'onglet est dans `logo.svg`. Le logo de l'en-tête est au début de `site.js`.
+Le bandeau de l'en-tête est `images/bandeau.webp`. Les images provisoires des articles sont aussi dans `images`, une par type de jeu, nommées avec le mot de gauche de `config.js`. Pour les changer, remplacez-les en gardant les mêmes noms.
 Polices : Manrope pour les titres, Inter pour les textes, les menus et les boutons.
 
 ## La base (comptes, articles, commentaires)

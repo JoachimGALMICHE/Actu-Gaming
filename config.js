@@ -3,8 +3,8 @@
    ================================================================ */
 window.SITE = {
   // 1. Le nom : il se met à jour partout (en-tête, pied de page, onglets).
-  nom: "Observatoire des mondes",
-  nomProvisoire: true,              // false pour retirer l'étiquette « Nom provisoire »
+  nom: "LevelUP",
+  nomProvisoire: false,             // true pour afficher l'étiquette « Nom provisoire »
   slogan: "Actualité, guides, tests et événements : le jeu vidéo raconté clairement.",
   email: "",                        // adresse affichée sur la page Contact
 

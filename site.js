@@ -17,10 +17,11 @@
   var iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
   /* ---------- En-tête et pied de page ---------- */
-  var LOGO = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 4h28v28H4zM32 32l12 12" stroke-width="2"/><circle cx="18" cy="18" r="14" stroke-width="2"/><path d="M4 18h28M18 4v28" stroke-width="1.2"/></svg>';
+  var LOGO = '<svg viewBox="0 0 14 14" aria-hidden="true"><path fill="var(--orange)" d="M7.2 0L10.6 3.1L14 6.9L10.2 6.3L10.5 9.3L7.1 8.7L3.8 9.4L4 6.4L0 7.2L3.3 3.4z"/><path fill="#F5EFE6" d="M3.9 10.4L10.4 10L10.2 11.6L4.1 11.9zM4.4 12.9L9.9 12.6L9.6 13.8L4.8 14z"/></svg>';
   var liens = function (o, p, f) { return Object.keys(o).map(function (k) { return f('categorie.html?' + p + '=' + k, o[k].nom); }).join(''); };
   S.titre = function (t) { document.title = t ? t + ' | ' + S.nom : S.nom; };
   S.entete = function () {
+    var ic = document.createElement('link'); ic.rel = 'icon'; ic.href = 'logo.svg'; document.head.appendChild(ic);
     var ici = location.pathname.split('/').pop() || 'index.html', p = new URLSearchParams(location.search), a = function (h, n) {
       var q = h.split('?')[1], on = q ? ici === 'categorie.html' && p.get(q.split('=')[0]) === q.split('=')[1] : ici === h;
       return '<a href="' + h + '"' + (on ? ' aria-current="page"' : '') + '>' + esc(n) + '</a>';
