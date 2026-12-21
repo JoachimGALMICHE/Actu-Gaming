@@ -291,7 +291,7 @@ window.toast = toast;
         <div><label class="f-label" for="f-genre">Type de jeu *</label><select class="f-input" id="f-genre" onchange="markUnsaved()"><option value="">Choisir…</option></select></div>
         <div><label class="f-label" for="f-jeu">Jeu ou sujet</label><input class="f-input" id="f-jeu" type="text" oninput="markUnsaved()"></div>
         <div data-pour="avis"><label class="f-label" for="f-note">Note sur 10</label><input class="f-input" id="f-note" type="number" min="0" max="10" oninput="markUnsaved()"></div>
-        <div data-pour="sorties"><label class="f-label" for="f-sortie">Date de sortie</label><input class="f-input" id="f-sortie" type="date" onchange="markUnsaved()"></div>
+        <div data-pour="actualite decouvertes"><label class="f-label" for="f-sortie">Date de sortie</label><input class="f-input" id="f-sortie" type="date" onchange="markUnsaved()"></div>
         <div data-pour="evenements"><label class="f-label" for="f-evenement">Date de l'événement</label><input class="f-input" id="f-evenement" type="date" onchange="markUnsaved()"></div>
         <div data-pour="evenements"><label class="f-label" for="f-lieu">Lieu</label><input class="f-input" id="f-lieu" type="text" placeholder="Ville ou en ligne" oninput="markUnsaved()"></div>
       </div>
@@ -411,9 +411,9 @@ Object.keys(SITE.rubriques).forEach(function(k) { document.getElementById('f-rub
 Object.keys(SITE.types).forEach(function(k) { document.getElementById('f-genre').add(new Option(SITE.types[k].nom, k)); });
 function champsJeu() { // n'affiche que les champs utiles à la rubrique choisie
   var r = document.getElementById('f-rubrique').value;
-  document.querySelectorAll('[data-pour]').forEach(function(d) { d.hidden = d.dataset.pour !== r; });
+  document.querySelectorAll('[data-pour]').forEach(function(d) { d.hidden = !d.dataset.pour.split(' ').includes(r); });
 }
-function lireChamps() { var o = {}, r = document.getElementById('f-rubrique').value; Object.keys(CHAMPS).forEach(function(k) { var e = document.getElementById(CHAMPS[k]), d = e.closest('[data-pour]'); o[k] = d && d.dataset.pour !== r ? '' : e.value.trim(); }); return o; }
+function lireChamps() { var o = {}, r = document.getElementById('f-rubrique').value; Object.keys(CHAMPS).forEach(function(k) { var e = document.getElementById(CHAMPS[k]), d = e.closest('[data-pour]'); o[k] = d && !d.dataset.pour.split(' ').includes(r) ? '' : e.value.trim(); }); return o; }
 function remplirChamps(a) { Object.keys(CHAMPS).forEach(function(k) { document.getElementById(CHAMPS[k]).value = a[k] || ''; }); champsJeu(); }
 champsJeu();
 function autoResize(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }

@@ -5,7 +5,7 @@ window.SITE = {
   // 1. Le nom : il se met à jour partout (en-tête, pied de page, onglets).
   nom: "Observatoire des mondes",
   nomProvisoire: true,              // false pour retirer l'étiquette « Nom provisoire »
-  slogan: "Sorties, avis, guides et événements : le jeu vidéo raconté clairement.",
+  slogan: "Actualité, guides, tests et événements : le jeu vidéo raconté clairement.",
   email: "",                        // adresse affichée sur la page Contact
 
   // 2. Les articles d'exemple : false pour n'afficher que vos vrais articles.
@@ -13,20 +13,36 @@ window.SITE = {
 
   // 3. Les rubriques. Gardez le mot de gauche une fois le site en ligne : il est enregistré dans chaque article.
   rubriques: {
-    sorties:    { nom: "Sorties à venir", un: "Sortie à venir", texte: "Les jeux annoncés, avec leur date et ce que l'on sait déjà." },
-    avis:       { nom: "Avis",            un: "Avis",           texte: "Nos tests, avec une note et un point sur l'accessibilité de chaque jeu." },
-    guides:     { nom: "Guides",          un: "Guide",          texte: "Des explications courtes pour débuter ou progresser." },
-    evenements: { nom: "Événements",      un: "Événement",      texte: "Salons, saisons en jeu et rendez-vous de communauté." }
+    actualite:    { nom: "Actualité", un: "Actualité", texte: "Les annonces, les sorties et ce qui bouge dans le jeu vidéo." },
+    guides:       { nom: "Guides", un: "Guide", texte: "Des explications courtes pour débuter ou progresser." },
+    avis:         { nom: "Tests & Avis", un: "Test & avis", texte: "Nos tests, avec une note et un point sur l'accessibilité de chaque jeu." },
+    evenements:   { nom: "Événements", un: "Événement", texte: "Salons, saisons en jeu et rendez-vous de communauté." },
+    decouvertes:  { nom: "Découvertes", un: "Découverte", texte: "Des jeux moins connus qui méritent un détour." },
+    dossiers:     { nom: "Dossiers", un: "Dossier", texte: "Un sujet exploré en profondeur, à lire tranquillement." }
   },
 
   // 4. Les types de jeu. Même règle pour le mot de gauche.
   types: {
-    "hack-n-slash": { nom: "Hack'n'slash", texte: "Des combats rapides, des hordes et du butin." },
-    mmo:            { nom: "MMO",          texte: "Des mondes en ligne partagés par des milliers de joueurs." },
-    rpg:            { nom: "RPG",          texte: "Des histoires, des choix et des personnages qui évoluent." },
-    strategie:      { nom: "Stratégie",    texte: "Prévoir, construire et prendre la bonne décision." },
-    plateforme:     { nom: "Plateforme",   texte: "Sauter, courir et explorer avec précision." },
-    survie:         { nom: "Survie",       texte: "Récolter, s'abriter et tenir un jour de plus." }
+    "action":        { nom: "Action", texte: "Jeux axés sur l'action" },
+    "aventure":      { nom: "Aventure", texte: "Exploration et narration" },
+    "rpg":           { nom: "RPG", texte: "Jeux de rôle" },
+    "mmo":           { nom: "MMORPG", texte: "RPG massivement multijoueur" },
+    "action-rpg":    { nom: "Action-RPG", texte: "Mélange action et RPG" },
+    "hack-n-slash":  { nom: "Hack & Slash", texte: "Combats contre de nombreux ennemis" },
+    "soulslike":     { nom: "Soulslike", texte: "Jeux inspirés de Dark Souls" },
+    "fps":           { nom: "FPS", texte: "Tir à la première personne" },
+    "tps":           { nom: "TPS", texte: "Tir à la troisième personne" },
+    "battle-royale": { nom: "Battle Royale", texte: "Survivre face aux autres joueurs" },
+    "moba":          { nom: "MOBA", texte: "Arènes de combat en équipe" },
+    "strategie":     { nom: "Stratégie", texte: "Gestion et tactique" },
+    "rts":           { nom: "RTS", texte: "Stratégie en temps réel" },
+    "simulation":    { nom: "Simulation", texte: "Reproduction d'activités réelles" },
+    "gestion":       { nom: "Gestion", texte: "Construction et gestion" },
+    "survie":        { nom: "Survie", texte: "Collecte, exploration et survie" },
+    "horreur":       { nom: "Horreur", texte: "Jeux horrifiques" },
+    "plateforme":    { nom: "Plateforme", texte: "Sauts et parcours" },
+    "course":        { nom: "Course", texte: "Jeux de vitesse et conduite" },
+    "combat":        { nom: "Combat", texte: "Affrontements en duel" }
   },
 
   // 5. La base Firebase : reliée au projet site-gaming-89770.

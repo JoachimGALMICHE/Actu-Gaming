@@ -34,13 +34,16 @@
       + '<header id="tete"><div class="ht"><div><div class="marque"><a class="marque" href="index.html">' + LOGO + '<span class="nom-site">' + esc(S.nom) + '</span></a>' + (S.nomProvisoire ? '<span class="prov">Nom provisoire</span>' : '') + '</div>'
       + '<p class="sous">' + S.fr(S.slogan) + '</p><p class="sous">Vous souhaitez contribuer\u00a0? <a href="devenir-auteur.html">Devenir auteur</a></p></div>'
       + '<form class="chercher" action="categorie.html" role="search"><input id="q" name="q" type="search" placeholder="Rechercher un article" aria-label="Rechercher un article"><button>Chercher</button></form></div>'
-      + '<nav id="cats" aria-label="Rubriques">' + a('index.html', 'Accueil') + liens(S.rubriques, 'cat', a) + '<i></i>' + liens(S.types, 'type', a) + '</nav></header><span id="contenu" tabindex="-1"></span>');
+      + '<nav id="cats" aria-label="Rubriques">' + a('index.html', 'Accueil') + liens(S.rubriques, 'cat', a) + '<i></i><details id="genres"' + (S.types[p.get('type')] ? ' class="ici"' : '') + '><summary>Types de jeu</summary><div>' + Object.keys(S.types).map(function (k) { return a('categorie.html?type=' + k, S.types[k].nom).replace('</a>', '<span>' + S.fr(S.types[k].texte) + '</span></a>'); }).join('') + '</div></details></nav></header><span id="contenu" tabindex="-1"></span>');
     $('topbar-date').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(/^./, function (c) { return c.toUpperCase(); });
+    var g = $('genres');
+    document.addEventListener('click', function (e) { if (!g.contains(e.target)) g.open = false; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && g.open) { g.open = false; g.querySelector('summary').focus(); } });
     confort();
   };
   S.pied = function () {
     var li = function (h, n) { return '<li><a href="' + h + '">' + esc(n) + '</a></li>'; };
-    document.write('<footer id="pied"><div class="fg"><div><p class="n">' + esc(S.nom) + '</p><p>' + S.fr(S.slogan) + '</p></div><div><h2>Rubriques</h2><ul>' + liens(S.rubriques, 'cat', li) + '</ul></div><div><h2>Types de jeu</h2><ul>' + liens(S.types, 'type', li)
+    document.write('<footer id="pied"><div class="fg"><div><p class="n">' + esc(S.nom) + '</p><p>' + S.fr(S.slogan) + '</p></div><div><h2>Rubriques</h2><ul>' + liens(S.rubriques, 'cat', li) + '</ul></div><div><h2>Types de jeu</h2><ul class="deux">' + liens(S.types, 'type', li)
       + '</ul></div><div><h2>Le site</h2><ul>' + li('apropos.html', 'À propos') + li('charte.html', 'Charte éditoriale') + li('devenir-auteur.html', 'Devenir auteur') + li('contact.html', 'Contact') + li('connexion.html', 'Connexion') + '</ul></div></div>'
       + '<small>© ' + new Date().getFullYear() + ' ' + esc(S.nom) + (S.exemples ? '. Les articles d\'exemple (jeux, dates, notes, événements, images) sont inventés.' : '') + '</small></footer>');
   };
@@ -103,7 +106,7 @@
   /* ---------- Articles ---------- */
   S.depuisBase = function (id, d) { // un document Firestore, mis au même format que les exemples
     var j = d.datePublication || (d.publieLe && d.publieLe.seconds ? iso(new Date(d.publieLe.seconds * 1000)) : d.soumisLe && d.soumisLe.seconds ? iso(new Date(d.soumisLe.seconds * 1000)) : '');
-    return { id: id, rubrique: d.rubrique, genre: d.genre, jeu: d.jeu || '', titre: d.titre || '', chapeau: d.chapeau || '', auteur: [d.auteurNom].concat(d.coauteurs || []).filter(Boolean).join(', '), date: j, duree: d.duree || '', note: d.note || '', sortie: d.dateSortie || '', evenement: d.dateEvenement || '', lieu: d.lieu || '', image: d.imageTitre || '', legende: d.imageLegende || '', tags: d.tags || [], blocs: d.blocks || [], conflit: d.conflit || '', soumisPar: d.soumisPar || '' };
+    return { id: id, rubrique: d.rubrique === 'sorties' ? 'actualite' : d.rubrique, genre: d.genre, jeu: d.jeu || '', titre: d.titre || '', chapeau: d.chapeau || '', auteur: [d.auteurNom].concat(d.coauteurs || []).filter(Boolean).join(', '), date: j, duree: d.duree || '', note: d.note || '', sortie: d.dateSortie || '', evenement: d.dateEvenement || '', lieu: d.lieu || '', image: d.imageTitre || '', legende: d.imageLegende || '', tags: d.tags || [], blocs: d.blocks || [], conflit: d.conflit || '', soumisPar: d.soumisPar || '' };
   };
   S.estExemple = function (id) { return (window.EXEMPLES || []).some(function (a) { return a.id === id; }); };
   S.exemplesActifs = function () { return S.exemples ? (window.EXEMPLES || []).slice() : []; };

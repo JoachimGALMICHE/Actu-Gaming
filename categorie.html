@@ -31,9 +31,10 @@
   $('lt').textContent = o.nom; $('ld').innerHTML = S.fr(o.texte); $('q').value = q; S.titre(o.nom);
   var choix = type ? S.rubriques : S.types;
   $('onglets').setAttribute('aria-label', type ? 'Filtrer par rubrique' : 'Filtrer par type de jeu');
-  $('onglets').innerHTML = '<button data-k="">Tout</button>' + Object.keys(choix).map(function (k) { return '<button data-k="' + k + '">' + S.esc(choix[k].nom) + '</button>'; }).join('');
-  $('onglets').onclick = function (e) { var k = e.target.dataset.k; if (k == null) return; filtre = k; affiche(); };
+function onglets() { $('onglets').innerHTML = '<button data-k="">Tout</button>' + Object.keys(choix).filter(function (k) { return tous.some(function (a) { return type ? a.genre === type && a.rubrique === k : a.genre === k && (!cat || a.rubrique === cat); }); }).map(function (k) { return '<button data-k="' + k + '">' + S.esc(choix[k].nom) + '</button>'; }).join(''); }
+  $('onglets').onclick = function (e) { var k = e.target.dataset.k; if (k == null) return; filtre = k; affiche(); var b = $('onglets').querySelector('[data-k="' + k + '"]'); if (b) b.focus(); };
   function affiche() {
+    onglets();
     Array.from($('onglets').children).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.k === filtre); });
     var l = tous.filter(function (a) {
       if (type ? a.genre !== type : cat && a.rubrique !== cat) return false;
@@ -41,9 +42,9 @@
       var t = plat([a.titre, a.jeu, a.chapeau, S.etiquette(a), (a.tags || []).join(' ')].join(' '));
       return mots.every(function (m) { return t.includes(m); });
     });
-    var k = cat === 'sorties' ? 'sortie' : cat === 'evenements' ? 'evenement' : '';
+    var k = cat === 'evenements' ? 'evenement' : '';
     if (k) l.sort(function (a, b) { return (a[k] || '9') < (b[k] || '9') ? -1 : 1; }); // le plus proche d'abord
-    $('nb').textContent = l.length ? l.length + ' article' + (l.length > 1 ? 's' : '') : 'Aucun article pour ce choix';
+    $('nb').textContent = l.length ? l.length + ' article' + (l.length > 1 ? 's' : '') : 'Aucun article pour le moment';
     $('rangs').innerHTML = l.map(S.rang).join('');
   }
   tous = S.exemplesActifs(); affiche(); S.session();
