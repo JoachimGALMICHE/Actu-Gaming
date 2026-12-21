@@ -13,7 +13,7 @@ Tout est dans `config.js` :
 Les couleurs et les polices sont au début de `style.css`.
 Palette : orange doux #E8A477, pêche clair #F3D5B8, crème #F5EFE6, brun taupe #887568, brun profond #332D29.
 L'icône de l'onglet est dans `logo.svg`. Le logo de l'en-tête est au début de `site.js`.
-Le bandeau de l'en-tête est `images/bandeau.webp`. Les images provisoires des articles sont aussi dans `images`, une par type de jeu, nommées avec le mot de gauche de `config.js`. Pour les changer, remplacez-les en gardant les mêmes noms.
+Le bandeau de l'en-tête est `bandeau.webp`. Les images provisoires des articles sont à côté, une par type de jeu, nommées avec le mot de gauche de `config.js`. Pour les changer, remplacez-les en gardant les mêmes noms.
 Polices : Manrope pour les titres, Inter pour les textes, les menus et les boutons.
 
 ## La base (comptes, articles, commentaires)
