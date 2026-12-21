@@ -22,9 +22,9 @@ window.EXEMPLES = [
 {"id": "congres-hex", "rubrique": "evenements", "genre": "strategie", "jeu": "Rencontres hexagonales", "titre": "Les Rencontres hexagonales reviennent au printemps", "chapeau": "Deux jours de tournois et de parties découverte autour de la stratégie.", "auteur": "La rédaction", "date": "2026-12-01", "duree": "3 min", "note": "", "sortie": "", "evenement": "2027-04-24", "lieu": "Strasbourg", "tags": [], "blocs": [{"type": "text", "content": "Le samedi est réservé aux tournois, le dimanche aux débutants. Des joueurs expérimentés accompagnent chaque table."}, {"type": "text", "content": "Une salle de repos silencieuse est ouverte pendant les deux jours."}, {"type": "title", "content": "En pratique"}, {"type": "liste", "content": ["Tournois le samedi", "Initiation le dimanche", "Salle de repos silencieuse"]}]}
 ];
 
-/* Images provisoires : une peinture par type de jeu (dossier images), affichée quand un article n'a pas d'image. */
+/* Images provisoires : une peinture par type de jeu, affichée quand un article n'a pas d'image. */
 (function(){
 let uid=0;
 window.paysage=function(a){
- const n=[...String(a.id)].reduce((s,c)=>s+c.charCodeAt(0),0);return `<img src="images/${SITE.types[a.genre]?a.genre:'aventure'}.webp" alt="" loading="lazy"${n%2?' style="transform:scaleX(-1)"':''}>`}
+ const n=[...String(a.id)].reduce((s,c)=>s+c.charCodeAt(0),0);return `<img src="${SITE.types[a.genre]?a.genre:'aventure'}.webp" alt="" loading="lazy"${n%2?' style="transform:scaleX(-1)"':''}>`}
 })();
