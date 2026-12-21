@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon profil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="exemples.js"></script>
+<script src="site.js"></script>
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--corps);background:var(--beige);color:var(--encre);}
+a{color:inherit;text-decoration:none;}
+.page-wrap{max-width:760px;margin:0 auto;padding:56px 40px 80px;}
+h1{font-family:var(--titre);font-size:3rem;font-weight:300;color:var(--encre);margin-bottom:32px;}
+.profile-card{background:var(--beige2);border:1px solid var(--filet);border-radius:4px;padding:32px;margin-bottom:28px;}
+.profile-avatar{width:72px;height:72px;border-radius:50%;background:var(--barre);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--titre);font-size:1.75rem;font-weight:300;margin-bottom:20px;}
+.profile-name{font-family:var(--titre);font-size:2rem;font-weight:300;color:var(--encre);margin-bottom:4px;}
+.profile-role{font-size:0.875rem;font-weight:500;color:var(--accent);margin-bottom:12px;}
+.profile-email{font-size:1rem;color:var(--texte3);}
+.form-section{background:var(--beige2);border:1px solid var(--filet);border-radius:4px;padding:28px;margin-bottom:20px;}
+.form-section h2{font-family:var(--titre);font-size:1.375rem;font-weight:400;color:var(--encre);margin-bottom:20px;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:0.875rem;font-weight:500;color:var(--texte2);margin-bottom:6px;}
+.form-group input{width:100%;border:1px solid var(--filet2);padding:9px 14px;font-family:var(--corps);font-size:1rem;background:var(--beige);color:var(--encre);border-radius:2px;outline:none;}
+.form-group input:focus{border-color:var(--accent);}
+.btn-save{background:var(--barre);color:#fff;border:none;padding:10px 24px;font-family:var(--corps);font-size:0.9375rem;font-weight:500;cursor:pointer;border-radius:2px;margin-top:8px;}
+.btn-save:hover{background:var(--barre2);}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--barre);color:#fff;padding:10px 20px;border-radius:3px;font-size:0.9375rem;display:none;z-index:999;}
+.toast.show{display:block;}
+</style>
+
+
+
+</head>
+<body>
+<script>SITE.entete(); SITE.titre('Mon profil');</script>
+
+
+<div class="page-wrap">
+  <h1>Mon profil</h1>
+  <div id="profile-content" style="color:var(--texte3);font-size:1rem;">Chargement…</div>
+</div>
+
+<script>SITE.pied();</script>
+
+<div id="toast" class="toast"></div>
+
+<script type="module">
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut, updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const _app = getApps().length ? getApps()[0] : initializeApp(SITE.firebase);
+const auth = getAuth(_app), db = getFirestore(_app);
+window._db = db; window._auth = auth;
+
+const RL = {"super-admin":"Super-administrateur","moderateur-redaction":"Modérateur de rédaction","redacteur":"Rédacteur","moderateur-comments":"Modérateur commentaires","lecteur-commentateur":"Lecteur-commentateur","lecteur":"Lecteur"};
+
+// Date
+
+
+function toast(msg) {
+  var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  setTimeout(function(){t.classList.remove("show");},2500);
+}
+
+onAuthStateChanged(auth, async function(user) {
+  var el = document.getElementById("topbar-right");
+  if (!user) {
+    if(el) el.innerHTML = "<a href=\"connexion.html\">Connexion</a>";
+    document.getElementById("profile-content").innerHTML = "<p>Vous devez être <a href=\"connexion.html\" style=\"color:var(--accent);\">connecté</a> pour accéder à votre profil.</p>";
+    return;
+  }
+  try {
+    var snap = await getDoc(doc(db,"users",user.uid));
+    if (!snap.exists()) return;
+    var p = snap.data();
+    window.buildBurger(p, auth, signOut);
+
+    var initials = ((p.prenom||"?")[0]+(p.nom||"?")[0]).toUpperCase();
+    document.getElementById("profile-content").innerHTML =
+      "<div class=\"profile-card\">"
+        +"<div class=\"profile-avatar\">"+initials+"</div>"
+        +"<div class=\"profile-name\">"+SITE.esc(p.prenom+" "+p.nom)+"</div>"
+        +"<div class=\"profile-role\">"+(RL[p.role]||p.role)+"</div>"
+        +"<div class=\"profile-email\">"+user.email+"</div>"
+      +"</div>"
+      +"<div class=\"form-section\">"
+        +"<h2>Changer le mot de passe</h2>"
+        +"<div class=\"form-group\"><label>Mot de passe actuel</label><input type=\"password\" id=\"pwd-old\" placeholder=\"••••••••\"></div>"
+        +"<div class=\"form-group\"><label>Nouveau mot de passe</label><input type=\"password\" id=\"pwd-new\" placeholder=\"••••••••\"></div>"
+        +"<div class=\"form-group\"><label>Confirmer le nouveau</label><input type=\"password\" id=\"pwd-confirm\" placeholder=\"••••••••\"></div>"
+        +"<button class=\"btn-save\" onclick=\"window.changePwd()\">Mettre à jour</button>"
+      +"</div>";
+
+    window.changePwd = async function() {
+      var oldP = document.getElementById("pwd-old").value;
+      var newP = document.getElementById("pwd-new").value;
+      var conf = document.getElementById("pwd-confirm").value;
+      if (!oldP||!newP) { toast("Remplissez tous les champs"); return; }
+      if (newP !== conf) { toast("Les mots de passe ne correspondent pas"); return; }
+      if (newP.length < 6) { toast("Minimum 6 caractères"); return; }
+      try {
+        var cred = EmailAuthProvider.credential(user.email, oldP);
+        await reauthenticateWithCredential(user, cred);
+        await updatePassword(user, newP);
+        toast("Mot de passe mis à jour ✓");
+        document.getElementById("pwd-old").value="";
+        document.getElementById("pwd-new").value="";
+        document.getElementById("pwd-confirm").value="";
+      } catch(e) {
+        if (e.code==="auth/wrong-password") toast("Mot de passe actuel incorrect");
+        else toast("Erreur: "+e.message);
+      }
+    };
+
+  } catch(e) { console.error(e); toast("Erreur chargement profil"); }
+});
+</script>
+</body>
+</html>

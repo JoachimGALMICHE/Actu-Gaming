@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="exemples.js"></script>
+<script src="site.js"></script>
+<style>
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--corps);background:var(--beige);color:var(--encre);-webkit-font-smoothing:antialiased;min-height:100vh;}
+a{color:inherit;text-decoration:none;}
+.login-wrap{display:flex;justify-content:center;padding:52px 20px 80px;}
+.login-box{width:100%;max-width:440px;}
+.login-heading{font-family:var(--titre);font-size:2.375rem;font-weight:300;color:var(--encre);margin-bottom:6px;}
+.login-sub{font-size:0.9375rem;color:var(--texte3);font-weight:300;line-height:1.6;margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid var(--filet);}
+.tabs{display:flex;border-bottom:1px solid var(--filet);margin-bottom:28px;}
+.tab-btn{flex:1;background:none;border:none;padding:12px 0;font-family:var(--corps);font-size:0.875rem;font-weight:500;color:var(--texte3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .2s,border-color .2s;}
+.tab-btn:hover{color:var(--encre);}
+.tab-btn.active{color:var(--encre);border-bottom-color:var(--accent);}
+.form-section{display:none;}
+.form-section.active{display:block;}
+.field{margin-bottom:18px;}
+.field label{display:block;font-size:0.875rem;font-weight:500;color:var(--texte3);margin-bottom:6px;}
+.field input{display:block;width:100%;border:1px solid var(--filet2);padding:10px 14px;font-family:var(--corps);font-size:1rem;background:var(--beige);color:var(--encre);outline:none;border-radius:2px;transition:border-color .2s;}
+.field input:focus{border-color:var(--accent);}
+.field-hint{font-size:0.875rem;color:var(--texte3);text-align:right;margin-top:4px;}
+.check-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;}
+.check-row input[type=checkbox]{width:16px;height:16px;margin-top:2px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;}
+.check-row label{font-size:0.9375rem;color:var(--texte2);font-weight:300;line-height:1.4;cursor:pointer;}
+.check-row label a{color:var(--accent);}
+.check-row.disabled{opacity:.4;pointer-events:none;}
+.check-row.disabled label::after{content:' (à venir)';font-size:0.875rem;color:var(--texte3);}
+.btn-submit{display:block;width:100%;margin-top:24px;background:var(--barre);color:#fff;border:none;padding:12px;font-family:var(--corps);font-size:0.9375rem;font-weight:500;cursor:pointer;border-radius:2px;transition:background .2s;}
+.btn-submit:hover{background:var(--barre2);}
+.btn-submit:disabled{opacity:.5;cursor:not-allowed;}
+.divider{display:flex;align-items:center;gap:12px;margin:24px 0;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--filet);}
+.divider span{font-size:0.875rem;color:var(--texte3);}
+.switch-text{text-align:center;font-size:0.9375rem;color:var(--texte3);font-weight:300;}
+.switch-text a{color:var(--accent);}
+.f-msg{display:none;margin-top:14px;padding:10px 14px;border-radius:2px;font-size:0.9375rem;border:1px solid;}
+.f-msg.err{background:var(--non-f);border-color:var(--non-b);color:var(--non);}
+.f-msg.ok{background:var(--ok-f);border-color:var(--ok-b);color:var(--ok);}
+@media(max-width:700px){
+}
+</style>
+</head>
+<body>
+<script>SITE.entete(); SITE.titre('Connexion');</script>
+
+
+<div class="login-wrap">
+  <div class="login-box">
+    <h1 class="login-heading">Mon compte</h1>
+    <p class="login-sub">Accédez à vos articles sauvegardés, participez aux discussions et gérez vos préférences.</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('connexion',this)">Connexion</button>
+      <button class="tab-btn" onclick="switchTab('inscription',this)">Inscription</button>
+    </div>
+
+    <!-- CONNEXION -->
+    <div id="connexion" class="form-section active">
+      <div class="field">
+        <label for="email-co">Adresse e-mail</label>
+        <input type="email" id="email-co" placeholder="votre@email.com">
+      </div>
+      <div class="field">
+        <label for="mdp-co">Mot de passe</label>
+        <input type="password" id="mdp-co" placeholder="••••••••">
+        <p class="field-hint"><a href="#">Mot de passe oublié ?</a></p>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="remember">
+        <label for="remember">Se souvenir de moi</label>
+      </div>
+      <div id="login-error" class="f-msg err"></div>
+      <button class="btn-submit" id="btn-login" onclick="handleLogin()">Se connecter</button>
+      <div class="divider"><span>ou</span></div>
+      <p class="switch-text">Pas encore de compte ? <a href="#" onclick="switchTabByName('inscription')">Créer un compte →</a></p>
+    </div>
+
+    <!-- INSCRIPTION -->
+    <div id="inscription" class="form-section">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="field">
+          <label for="prenom">Prénom</label>
+          <input type="text" id="prenom" placeholder="Jean">
+        </div>
+        <div class="field">
+          <label for="nom">Nom de famille</label>
+          <input type="text" id="nom" placeholder="DUPONT">
+        </div>
+      </div>
+      <div class="field">
+        <label for="email-in">Adresse e-mail</label>
+        <input type="email" id="email-in" placeholder="votre@email.com">
+      </div>
+      <div class="field">
+        <label for="mdp-in">Mot de passe</label>
+        <input type="password" id="mdp-in" placeholder="8 caractères minimum">
+      </div>
+      <div class="field">
+        <label for="mdp-confirm">Confirmer le mot de passe</label>
+        <input type="password" id="mdp-confirm" placeholder="••••••••">
+      </div>
+      <div class="check-row disabled">
+        <input type="checkbox" id="newsletter-cb" disabled>
+        <label for="newsletter-cb">Recevoir la lettre de la rédaction</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="cgu">
+        <label for="cgu">J'accepte les <a href="#">conditions d'utilisation</a> et la <a href="#">politique de confidentialité</a></label>
+      </div>
+      <div id="signup-error" class="f-msg err"></div>
+      <div id="signup-success" class="f-msg ok"></div>
+      <button class="btn-submit" id="btn-signup" onclick="handleSignup()">Créer mon compte</button>
+      <div class="divider"><span>ou</span></div>
+      <p class="switch-text">Déjà un compte ? <a href="#" onclick="switchTabByName('connexion')">Se connecter →</a></p>
+    </div>
+  </div>
+</div>
+
+<script>SITE.pied();</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = SITE.firebase;
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const ROLES = {
+  'super-admin':'Super-administrateur',
+  'moderateur-redaction':'Modérateur de rédaction',
+  'redacteur':'Rédacteur',
+  'moderateur-comments':'Modérateur de commentaires',
+  'lecteur-commentateur':'Lecteur-commentateur',
+  'lecteur':'Lecteur'
+};
+
+function formatPrenom(s){ return s.trim().charAt(0).toUpperCase()+s.trim().slice(1).toLowerCase(); }
+function formatNom(s){ return s.trim().toUpperCase(); }
+
+function showMsg(id, texte, type) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = texte;
+  el.className = 'f-msg ' + (type === 'ok' ? 'ok' : 'err');
+  el.style.display = texte ? 'block' : 'none';
+}
+
+// Vérifier si déjà connecté
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    const snap = await getDoc(doc(db, 'users', user.uid));
+    if (snap.exists()) {
+      const data = snap.data();
+      window.buildBurger(data, auth, signOut);
+    }
+  }
+});
+
+
+
+// ── CONNEXION ─────────────────────────────────────────────────────────
+window.handleLogin = async function() {
+  showMsg('login-error', '');
+  var email = document.getElementById('email-co').value.trim().toLowerCase();
+  var mdp   = document.getElementById('mdp-co').value;
+  if (!email || !mdp) { showMsg('login-error', 'Veuillez remplir tous les champs.'); return; }
+
+  var btn = document.getElementById('btn-login');
+  btn.disabled = true; btn.textContent = 'Connexion…';
+
+  try {
+    var cred = await signInWithEmailAndPassword(auth, email, mdp);
+    var snap = await getDoc(doc(db, 'users', cred.user.uid));
+    if (snap.exists()) {
+      window.location.href = 'index.html';
+    } else {
+      showMsg('login-error', 'Profil introuvable. Contactez l\'administrateur.');
+      btn.disabled = false; btn.textContent = 'Se connecter';
+    }
+  } catch(e) {
+    var msgs = {
+      'auth/user-not-found': 'Aucun compte avec cet email.',
+      'auth/wrong-password': 'Mot de passe incorrect.',
+      'auth/invalid-credential': 'Email ou mot de passe incorrect.',
+      'auth/too-many-requests': 'Trop de tentatives. Réessayez plus tard.',
+      'auth/invalid-email': 'Adresse e-mail invalide.',
+      'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'Le site n\'est pas encore relié à sa base. Voir LISEZ-MOI.md.'
+    };
+    showMsg('login-error', msgs[e.code] || 'Erreur : ' + e.message);
+    btn.disabled = false; btn.textContent = 'Se connecter';
+  }
+};
+
+// ── INSCRIPTION ───────────────────────────────────────────────────────
+window.handleSignup = async function() {
+  showMsg('signup-error', '');
+  showMsg('signup-success', '');
+
+  var prenomRaw = document.getElementById('prenom').value.trim();
+  var nomRaw    = document.getElementById('nom').value.trim();
+  var email     = document.getElementById('email-in').value.trim().toLowerCase();
+  var mdp       = document.getElementById('mdp-in').value;
+  var mdpConf   = document.getElementById('mdp-confirm').value;
+  var cgu       = document.getElementById('cgu').checked;
+
+  if (!prenomRaw || !nomRaw) { showMsg('signup-error', 'Prénom et nom obligatoires.'); return; }
+  if (!email || email.indexOf('@') < 1) { showMsg('signup-error', 'Email invalide.'); return; }
+  if (mdp.length < 8)  { showMsg('signup-error', 'Mot de passe trop court (8 car. min).'); return; }
+  if (mdp !== mdpConf) { showMsg('signup-error', 'Les mots de passe ne correspondent pas.'); return; }
+  if (!cgu)            { showMsg('signup-error', "Acceptez les conditions d'utilisation."); return; }
+
+  var btn = document.getElementById('btn-signup');
+  btn.disabled = true; btn.textContent = 'Création…';
+
+  try {
+    var prenom = formatPrenom(prenomRaw);
+    var nom    = formatNom(nomRaw);
+    var cred = await createUserWithEmailAndPassword(auth, email, mdp);
+
+    // Créer le profil Firestore
+    await setDoc(doc(db, 'users', cred.user.uid), {
+      uid: cred.user.uid,
+      email: email,
+      prenom: prenom,
+      nom: nom,
+      role: 'lecteur',
+      newsletter: false,
+      createdAt: new Date()
+    });
+
+    showMsg('signup-success', 'Compte créé ! Bienvenue ' + prenom + ' ' + nom + '. Redirection…', 'ok');
+    setTimeout(() => { window.location.href = 'index.html'; }, 1500);
+
+  } catch(e) {
+    var msgs = {
+      'auth/email-already-in-use': 'Un compte existe déjà avec cet email.',
+      'auth/invalid-email': 'Email invalide.',
+      'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'Le site n\'est pas encore relié à sa base. Voir LISEZ-MOI.md.',
+      'auth/weak-password': 'Mot de passe trop faible.'
+    };
+    showMsg('signup-error', msgs[e.code] || 'Erreur : ' + e.message);
+    btn.disabled = false; btn.textContent = 'Créer mon compte';
+  }
+};
+
+// ── ONGLETS ───────────────────────────────────────────────────────────
+window.switchTab = function(tabId, btn) {
+  document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+  showMsg('login-error', '');
+  showMsg('signup-error', '');
+  showMsg('signup-success', '');
+};
+window.switchTabByName = function(tabId) {
+  var btns = document.querySelectorAll('.tab-btn');
+  window.switchTab(tabId, tabId === 'connexion' ? btns[0] : btns[1]);
+};
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  var active = document.querySelector('.form-section.active');
+  if (!active) return;
+  if (active.id === 'connexion')   window.handleLogin();
+  if (active.id === 'inscription') window.handleSignup();
+});
+</script>
+</body>
+</html>

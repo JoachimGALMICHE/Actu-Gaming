@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Publicités</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="exemples.js"></script>
+<script src="site.js"></script>
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--corps);background:var(--beige);color:var(--encre);}
+a{color:inherit;text-decoration:none;}
+.page-wrap{max-width:1100px;margin:0 auto;padding:40px;}
+h1{font-family:var(--titre);font-size:2.625rem;font-weight:300;color:var(--encre);margin-bottom:8px;}
+.sub{font-size:0.9375rem;color:var(--texte3);margin-bottom:28px;}
+.toolbar{display:flex;justify-content:flex-end;margin-bottom:20px;}
+.btn{display:inline-block;padding:9px 20px;font-family:var(--corps);font-size:0.875rem;font-weight:500;cursor:pointer;border-radius:2px;border:none;}
+.btn-primary{background:var(--barre);color:#fff;}
+.btn-primary:hover{background:var(--barre2);}
+.btn-danger{background:var(--non);color:#fff;}
+.btn-ghost{background:transparent;border:1px solid var(--filet2);color:var(--texte2);}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.pubs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;}
+.pub-card{background:var(--beige);border:1px solid var(--filet);border-radius:4px;overflow:hidden;}
+.pub-thumb{width:100%;height:140px;object-fit:cover;display:block;background:var(--beige2);}
+.pub-thumb-empty{width:100%;height:140px;background:var(--beige3);display:flex;align-items:center;justify-content:center;font-size:1.75rem;}
+.pub-body{padding:16px;}
+.pub-name{font-size:1rem;font-weight:500;color:var(--encre);margin-bottom:4px;}
+.pub-desc{font-size:0.875rem;color:var(--texte3);margin-bottom:8px;line-height:1.4;}
+.pub-lien{font-size:0.875rem;color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;margin-bottom:12px;}
+.pub-actions{display:flex;gap:8px;}
+.empty-state{text-align:center;padding:60px;color:var(--texte3);font-size:1rem;}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(28,28,46,.6);z-index:500;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--beige);border-radius:6px;width:100%;max-width:520px;padding:32px;max-height:90vh;overflow-y:auto;}
+.modal h2{font-family:var(--titre);font-size:1.75rem;font-weight:300;color:var(--encre);margin-bottom:20px;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:0.875rem;font-weight:500;color:var(--texte2);margin-bottom:6px;}
+.form-group input,.form-group textarea{width:100%;border:1px solid var(--filet2);padding:9px 14px;font-family:var(--corps);font-size:1rem;background:var(--beige);color:var(--encre);border-radius:2px;outline:none;}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--accent);}
+.img-drop{border:2px dashed var(--filet2);border-radius:3px;padding:20px;text-align:center;cursor:pointer;margin-bottom:6px;}
+.img-drop:hover{border-color:var(--accent);}
+.img-drop img{max-width:100%;max-height:120px;object-fit:cover;border-radius:2px;display:block;margin:0 auto;}
+.img-drop p{font-size:0.9375rem;color:var(--texte3);}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--barre);color:#fff;padding:10px 20px;border-radius:3px;font-size:0.9375rem;display:none;z-index:999;}
+.toast.show{display:block;}
+/* ACCESS DENIED */
+#access-denied{display:none;text-align:center;padding:80px 20px;color:var(--texte3);}
+</style>
+<script>
+
+document.addEventListener("click", function(e) {
+  var m = document.getElementById("burger-menu"), b = document.getElementById("burger-btn");
+  if (m && b && !m.contains(e.target) && !b.contains(e.target)) { m.style.display="none"; if(b) b.classList.remove("open"); }
+});
+
+</script>
+</head>
+<body>
+<script>SITE.entete(); SITE.titre('Publicités');</script>
+
+
+<div class="page-wrap">
+  <div id="access-denied">
+    <p style="font-size:2.5rem;margin-bottom:16px;">🔒</p>
+    <h2 style="font-family:var(--titre);font-size:2rem;font-weight:300;color:var(--encre);margin-bottom:8px;">Accès restreint</h2>
+    <p>Cette page est réservée aux modérateurs. <a href="connexion.html" style="color:var(--accent);">Connectez-vous</a></p>
+  </div>
+
+  <div id="main-content" style="display:none;">
+    <h1>Base publicitaire</h1>
+    <p class="sub">Gérez vos annonceurs et réutilisez-les facilement dans la disposition.</p>
+
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="window.openModal()">+ Nouvel annonceur</button>
+    </div>
+
+    <div id="pubs-grid" class="pubs-grid">
+      <div class="empty-state">Chargement…</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)window.closeModal()">
+  <div class="modal">
+    <h2 id="modal-title">Nouvel annonceur</h2>
+    <div class="form-group">
+      <label>Nom de l'annonceur *</label>
+      <input type="text" id="f-nom" placeholder="Ex: Fondation exemple">
+    </div>
+    <div class="form-group">
+      <label>Description courte *</label>
+      <input type="text" id="f-desc" placeholder="Ex: Recherche médicale indépendante">
+    </div>
+    <div class="form-group">
+      <label>Lien (URL)</label>
+      <input type="url" id="f-lien" placeholder="https://...">
+    </div>
+    <div class="form-group">
+      <label>Image / logo</label>
+      <div class="img-drop" id="img-drop" onclick="document.getElementById('img-input').click()">
+        <img id="img-preview" style="display:none;">
+        <p id="img-placeholder">📷 Cliquer pour ajouter une image</p>
+      </div>
+      <input type="file" id="img-input" accept="image/*" style="display:none" onchange="window.handleImg(event)">
+    </div>
+    <div id="modal-error" style="color:var(--non);font-size:0.9375rem;display:none;margin-top:8px;"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="window.closeModal()">Annuler</button>
+      <button class="btn btn-primary" onclick="window.savePub()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>SITE.pied();</script>
+
+<script type="module">
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const _app = getApps().length ? getApps()[0] : initializeApp(SITE.firebase);
+const auth = getAuth(_app), db = getFirestore(_app);
+window._db = db; window._auth = auth;
+
+
+var allPubs = [], editingId = null, imgData = null;
+var ALLOWED = ["super-admin","moderateur-redaction"];
+
+onAuthStateChanged(auth, async function(user) {
+  var el = document.getElementById("topbar-right");
+  if (!user) {
+    if(el) el.innerHTML = "<a href=\"connexion.html\">Connexion</a>";
+    document.getElementById("access-denied").style.display = "block"; return;
+  }
+  try {
+    var snap = await getDoc(doc(db,"users",user.uid));
+    if (!snap.exists() || !ALLOWED.includes(snap.data().role)) {
+      document.getElementById("access-denied").style.display = "block"; return;
+    }
+    window.buildBurger(snap.data(), auth, signOut);
+    document.getElementById("main-content").style.display = "block";
+    await loadPubs();
+  } catch(e) { document.getElementById("access-denied").style.display = "block"; }
+});
+
+async function loadPubs() {
+  try {
+    var snap = await getDocs(collection(db,"pubs"));
+    allPubs = snap.docs.map(function(d){ return {id:d.id,...d.data()}; });
+    allPubs.sort(function(a,b){ return (a.nom||"").localeCompare(b.nom||""); });
+    render();
+  } catch(e) { toast("Erreur: "+e.message); }
+}
+
+function render() {
+  var grid = document.getElementById("pubs-grid");
+  if (!allPubs.length) {
+    grid.innerHTML = "<div class=\"empty-state\">Aucun annonceur enregistré.<br>Cliquez sur + Nouvel annonceur pour commencer.</div>";
+    return;
+  }
+  grid.innerHTML = "";
+  allPubs.forEach(function(p) {
+    var card = document.createElement("div");
+    card.className = "pub-card";
+    var thumb = p.img
+      ? "<img class=\"pub-thumb\" src=\""+p.img+"\" alt=\""+p.nom+"\">"
+      : "<div class=\"pub-thumb-empty\">📢</div>";
+    card.innerHTML = thumb
+      + "<div class=\"pub-body\">"
+        + "<div class=\"pub-name\">"+p.nom+"</div>"
+        + "<div class=\"pub-desc\">"+(p.desc||"")+"</div>"
+        + (p.lien ? "<a class=\"pub-lien\" href=\""+p.lien+"\" target=\"_blank\">"+p.lien+"</a>" : "")
+        + "<div class=\"pub-actions\">"
+          + "<button class=\"btn btn-ghost\" style=\"font-size:0.875rem;padding:5px 12px;\" onclick=\"window.editPub('"+p.id+"')\">Modifier</button>"
+          + "<button class=\"btn btn-danger\" style=\"font-size:0.875rem;padding:5px 12px;\" onclick=\"window.deletePub('"+p.id+"')\">Supprimer</button>"
+          + "<button class=\"btn btn-primary\" style=\"font-size:0.875rem;padding:5px 12px;\" onclick=\"window.usePub('"+p.id+"')\">Utiliser →</button>"
+        + "</div>"
+      + "</div>";
+    grid.appendChild(card);
+  });
+}
+
+window.openModal = function(pub) {
+  editingId = pub ? pub.id : null;
+  imgData = pub ? (pub.img||null) : null;
+  document.getElementById("modal-title").textContent = pub ? "Modifier" : "Nouvel annonceur";
+  document.getElementById("f-nom").value = pub ? (pub.nom||"") : "";
+  document.getElementById("f-desc").value = pub ? (pub.desc||"") : "";
+  document.getElementById("f-lien").value = pub ? (pub.lien||"") : "";
+  document.getElementById("modal-error").style.display = "none";
+  var prev = document.getElementById("img-preview");
+  var ph = document.getElementById("img-placeholder");
+  if (imgData) { prev.src=imgData; prev.style.display="block"; ph.style.display="none"; }
+  else { prev.style.display="none"; ph.style.display="block"; }
+  document.getElementById("modal").classList.add("show");
+};
+window.closeModal = function() { document.getElementById("modal").classList.remove("show"); editingId=null; imgData=null; };
+
+window.handleImg = function(e) {
+  var file = e.target.files[0]; if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    var img = new Image(); img.onload = function() {
+      var cv = document.createElement("canvas");
+      var mW=400, w=img.width, h=img.height;
+      if(w>mW){h=Math.round(h*mW/w);w=mW;}
+      cv.width=w; cv.height=h;
+      cv.getContext("2d").drawImage(img,0,0,w,h);
+      imgData = cv.toDataURL("image/jpeg",0.75);
+      var prev=document.getElementById("img-preview"); prev.src=imgData; prev.style.display="block";
+      document.getElementById("img-placeholder").style.display="none";
+    }; img.src=ev.target.result;
+  }; reader.readAsDataURL(file);
+};
+
+window.savePub = async function() {
+  var nom = document.getElementById("f-nom").value.trim();
+  var desc = document.getElementById("f-desc").value.trim();
+  var lien = document.getElementById("f-lien").value.trim();
+  var errEl = document.getElementById("modal-error");
+  if (!nom) { errEl.textContent="Nom obligatoire."; errEl.style.display="block"; return; }
+  if (!desc) { errEl.textContent="Description obligatoire."; errEl.style.display="block"; return; }
+  var data = {nom, desc, lien, img: imgData||null};
+  try {
+    if (editingId) {
+      await updateDoc(doc(db,"pubs",editingId), data);
+      var idx = allPubs.findIndex(function(p){return p.id===editingId;});
+      if(idx!==-1) allPubs[idx]={id:editingId,...data};
+      toast("Annonceur mis à jour");
+    } else {
+      var ref = await addDoc(collection(db,"pubs"), data);
+      allPubs.push({id:ref.id,...data});
+      allPubs.sort(function(a,b){return (a.nom||"").localeCompare(b.nom||"");});
+      toast("Annonceur ajouté");
+    }
+    window.closeModal(); render();
+  } catch(e) { errEl.textContent="Erreur: "+e.message; errEl.style.display="block"; }
+};
+
+window.editPub = function(id) { var p=allPubs.find(function(x){return x.id===id;}); if(p) window.openModal(p); };
+
+window.deletePub = async function(id) {
+  if (!confirm("Supprimer cet annonceur ?")) return;
+  try {
+    await deleteDoc(doc(db,"pubs",id));
+    allPubs = allPubs.filter(function(p){return p.id!==id;});
+    toast("Supprimé"); render();
+  } catch(e) { toast("Erreur: "+e.message); }
+};
+
+// Copier dans disposition - ouvre disposition avec l'id pré-sélectionné
+window.usePub = function(id) {
+  window.location.href = "disposition.html?pub=" + id;
+};
+
+function toast(msg) {
+  var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  setTimeout(function(){t.classList.remove("show");},2200);
+}
+</script>
+</body>
+</html>

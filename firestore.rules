@@ -1,0 +1,43 @@
+rules_version = '2';
+// Droits d'accès à la base. À publier avec : firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function connecte() { return request.auth != null; }
+    function profil() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function role(liste) { return connecte() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && profil().role in liste; }
+    function admin() { return role(['super-admin']); }
+    function moderateur() { return role(['super-admin', 'moderateur-redaction']); }
+    function redacteur() { return role(['super-admin', 'moderateur-redaction', 'redacteur']); }
+
+    // Comptes : chacun lit le sien ; seul le super-administrateur les gère.
+    match /users/{uid} {
+      allow read: if admin() || (connecte() && request.auth.uid == uid);
+      // Une inscription crée toujours un simple lecteur.
+      allow create: if connecte() && request.auth.uid == uid && request.resource.data.role == 'lecteur';
+      allow update, delete: if admin();
+    }
+
+    // Articles : tout le monde lit les articles publiés ; seule la modération publie.
+    match /articles/{id} {
+      allow read: if resource.data.statut == 'publie' || moderateur() || (connecte() && resource.data.soumisPar == request.auth.uid);
+      allow create: if redacteur() && request.resource.data.soumisPar == request.auth.uid && request.resource.data.statut == 'soumis';
+      allow update: if moderateur()
+        || (redacteur() && resource.data.soumisPar == request.auth.uid
+            && request.resource.data.soumisPar == request.auth.uid && request.resource.data.statut == 'soumis');
+      allow delete: if moderateur();
+    }
+
+    match /comments/{id} {
+      allow read: if true;
+      allow create: if role(['super-admin', 'moderateur-redaction', 'redacteur', 'moderateur-comments', 'lecteur-commentateur'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.prenom == profil().prenom && request.resource.data.nom == profil().nom
+        && request.resource.data.texte is string && request.resource.data.texte.size() <= 1000;
+      allow delete: if role(['super-admin', 'moderateur-redaction', 'moderateur-comments']) || (connecte() && resource.data.uid == request.auth.uid);
+    }
+
+    match /auteurs/{id} { allow read: if redacteur() || role(['moderateur-comments']); allow write: if admin(); }
+    match /pubs/{id} { allow read, write: if moderateur(); }
+    match /config/{id} { allow read: if true; allow write: if moderateur(); }
+  }
+}

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Permissions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="exemples.js"></script>
+<script src="site.js"></script>
+<style>
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--corps);background:var(--beige);color:var(--encre);-webkit-font-smoothing:antialiased;}
+a{color:inherit;text-decoration:none;}
+
+
+.header-badge{font-size:0.875rem;font-weight:500;color:var(--accent);background:var(--pastille);padding:4px 12px;border-radius:2px;}
+
+/* ACCES BLOQUÉ */
+#access-denied{display:none;max-width:480px;margin:80px auto;text-align:center;padding:0 20px;}
+.denied-icon{font-size:2.5rem;margin-bottom:16px;}
+.denied-title{font-family:var(--titre);font-size:2rem;font-weight:300;color:var(--encre);margin-bottom:8px;}
+.denied-sub{font-size:1rem;color:var(--texte3);font-weight:300;line-height:1.6;}
+
+/* LAYOUT */
+.page-wrap{max-width:1200px;margin:0 auto;padding:36px 40px 80px;}
+.page-title{font-family:var(--titre);font-size:2.375rem;font-weight:300;color:var(--encre);margin-bottom:6px;}
+.page-sub{font-size:0.9375rem;color:var(--texte3);font-weight:300;margin-bottom:8px;}
+
+/* BANDEAU AVERTISSEMENT */
+.warn-banner{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;background:var(--att-f);border:1px solid var(--att-b);border-radius:3px;font-size:0.9375rem;color:var(--att);margin-bottom:32px;margin-top:20px;}
+.warn-icon{font-size:1rem;flex-shrink:0;margin-top:1px;}
+
+/* BOUTON SAVE */
+.save-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.btn-save{background:var(--barre);color:#fff;border:none;padding:9px 24px;font-family:var(--corps);font-size:0.875rem;font-weight:500;cursor:pointer;border-radius:2px;transition:background .2s;}
+.btn-save:hover{background:var(--barre2);}
+.save-status{font-size:0.875rem;color:var(--texte3);}
+
+/* TABLEAU */
+.table-wrap{overflow-x:auto;border:1px solid var(--filet2);border-radius:4px;}
+table{width:100%;border-collapse:collapse;min-width:820px;}
+
+/* EN-TÊTES RÔLES */
+thead th{background:var(--barre);color:#fff;padding:0;vertical-align:bottom;}
+thead th:first-child{background:var(--beige2);color:var(--texte3);text-align:left;padding:16px 20px;font-size:0.875rem;font-weight:500;min-width:240px;border-right:1px solid var(--filet2);}
+.role-th{padding:14px 10px 10px;text-align:center;border-right:1px solid rgba(255,255,255,.12);min-width:110px;}
+.role-th:last-child{border-right:none;}
+.role-name{font-size:0.875rem;font-weight:500;display:block;margin-bottom:4px;}
+.role-badge{font-size:0.875rem;font-weight:300;opacity:.7;display:block;}
+
+/* GROUPES */
+.group-row td{background:var(--beige2);padding:10px 20px;font-size:0.875rem;font-weight:500;color:var(--accent);border-top:2px solid var(--filet2);border-bottom:1px solid var(--filet);}
+
+/* LIGNES PERMISSIONS */
+tbody tr.perm-row{border-bottom:1px solid var(--filet);}
+tbody tr.perm-row:last-child{border-bottom:none;}
+tbody tr.perm-row:hover{background:var(--beige2);}
+
+td.perm-label{padding:12px 20px;font-size:0.9375rem;color:var(--encre);font-weight:400;border-right:1px solid var(--filet);vertical-align:middle;}
+td.perm-label .perm-desc{font-size:0.875rem;color:var(--texte3);font-weight:300;margin-top:2px;}
+
+td.perm-cell{text-align:center;padding:10px;border-right:1px solid var(--filet);vertical-align:middle;}
+td.perm-cell:last-child{border-right:none;}
+
+/* CHECKBOX CUSTOM */
+.perm-check{width:20px;height:20px;cursor:pointer;accent-color:var(--accent);display:block;margin:0 auto;}
+.perm-check:disabled{cursor:not-allowed;opacity:.3;}
+
+/* CASE FORCÉE (toujours cochée) */
+.forced-check{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;background:var(--pastille);border-radius:3px;color:var(--accent);font-size:0.9375rem;pointer-events:none;}
+.locked-check{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;border-radius:3px;color:var(--filet2);font-size:1rem;pointer-events:none;}
+
+/* LÉGENDE */
+.legend{display:flex;gap:24px;flex-wrap:wrap;margin-top:20px;font-size:0.875rem;color:var(--texte3);}
+.legend-item{display:flex;align-items:center;gap:6px;}
+.legend-dot{width:14px;height:14px;border-radius:2px;}
+.leg-free{background:var(--beige3);border:1px solid var(--filet2);}
+.leg-forced{background:var(--pastille);}
+.leg-locked{background:var(--beige3);opacity:.4;}
+
+/* TOAST */
+#toast{position:fixed;bottom:28px;right:28px;background:var(--barre);color:#fff;padding:12px 20px;border-radius:3px;font-size:0.9375rem;font-weight:500;opacity:0;transition:opacity .3s;pointer-events:none;z-index:100;}
+#toast.show{opacity:1;}
+
+
+@media(max-width:700px){
+}
+
+</style>
+
+
+
+
+
+</head>
+<body>
+<script>SITE.entete(); SITE.titre('Permissions');</script>
+
+
+<!-- ACCÈS REFUSÉ -->
+<div id="access-denied">
+  <div class="denied-icon">🔒</div>
+  <h2 class="denied-title">Accès restreint</h2>
+  <p class="denied-sub">Cette page est réservée au super-administrateur. <a href="connexion.html" style="color:var(--accent)">Connectez-vous</a> avec le bon compte pour y accéder.</p>
+</div>
+
+<!-- CONTENU PRINCIPAL -->
+<div class="page-wrap" id="main-content" style="display:none">
+
+  <h1 class="page-title">Permissions par rôle</h1>
+  <p class="page-sub">Ce que chaque rôle peut faire sur le site.</p>
+
+  <div class="warn-banner">
+    <span class="warn-icon">⚠</span>
+    <div>
+      <strong>Tableau indicatif.</strong> Il sert de mémo et n'est enregistré que dans ce navigateur. Les droits réels de chaque rôle sont fixés dans le fichier <em>firestore.rules</em>.
+    </div>
+  </div>
+
+  <div class="save-bar" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+    <p class="save-status" id="save-status" style="font-size:0.875rem;color:var(--texte3);">Chargement…</p>
+    <button onclick="window.savePerms()" style="background:var(--barre);color:#fff;border:none;padding:8px 20px;font-size:0.875rem;font-weight:500;cursor:pointer;border-radius:2px;font-family:var(--corps);">Enregistrer</button>
+  </div>
+
+  <div class="table-wrap">
+    <table id="perms-table">
+      <thead>
+        <tr>
+          <th style="text-align:left;padding:12px 16px;font-size:0.875rem;color:var(--texte3);border-bottom:2px solid var(--filet);min-width:180px;">Permission</th>
+          <th style="text-align:center;padding:14px 16px;font-size:0.9375rem;font-weight:500;color:#fff;background:var(--barre);border-bottom:2px solid var(--encre);">Super-admin</th>
+          <th style="text-align:center;padding:14px 16px;font-size:0.9375rem;font-weight:500;color:#fff;background:var(--barre);border-bottom:2px solid var(--encre);">Mod. rédaction</th>
+          <th style="text-align:center;padding:14px 16px;font-size:0.9375rem;font-weight:500;color:#fff;background:var(--barre);border-bottom:2px solid var(--encre);">Rédacteur</th>
+          <th style="text-align:center;padding:14px 16px;font-size:0.9375rem;font-weight:500;color:#fff;background:var(--barre);border-bottom:2px solid var(--encre);">Mod. commentaires</th>
+          <th style="text-align:center;padding:14px 16px;font-size:0.9375rem;font-weight:500;color:#fff;background:var(--barre);border-bottom:2px solid var(--encre);">Lecteur-comment.</th>
+          <th style="text-align:center;padding:14px 16px;font-size:0.9375rem;font-weight:500;color:#fff;background:var(--barre);border-bottom:2px solid var(--encre);">Lecteur</th>
+        </tr>
+      </thead>
+      <tbody id="perms-body"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<div id="toast">✓ Permissions enregistrées</div>
+
+<script>SITE.pied();</script>
+
+
+
+
+<script>
+var PERMS_DATA = {
+  "super-admin":          {lire:1,commenter:1,ecrire:1,soumettre:1,moderer:1,publier:1,gerer:1},
+  "moderateur-redaction": {lire:1,commenter:1,ecrire:1,soumettre:1,moderer:1,publier:1,gerer:0},
+  "redacteur":            {lire:1,commenter:1,ecrire:1,soumettre:1,moderer:0,publier:0,gerer:0},
+  "moderateur-comments":  {lire:1,commenter:1,ecrire:0,soumettre:0,moderer:0,publier:0,gerer:0},
+  "lecteur-commentateur": {lire:1,commenter:1,ecrire:0,soumettre:0,moderer:0,publier:0,gerer:0},
+  "lecteur":              {lire:1,commenter:0,ecrire:0,soumettre:0,moderer:0,publier:0,gerer:0},
+};
+var ROLES_LIST = [
+  {slug:"super-admin",           label:"Super-admin",        fixed:true},
+  {slug:"moderateur-redaction",  label:"Mod. rédaction",     fixed:false},
+  {slug:"redacteur",             label:"Rédacteur",          fixed:false},
+  {slug:"moderateur-comments",   label:"Mod. commentaires",  fixed:false},
+  {slug:"lecteur-commentateur",  label:"Lecteur-comment.",   fixed:false},
+  {slug:"lecteur",               label:"Lecteur",            fixed:false},
+];
+var COLS = [
+  {k:"lire",      l:"Lire les articles"},
+  {k:"commenter", l:"Commenter"},
+  {k:"ecrire",    l:"Écrire un article"},
+  {k:"soumettre", l:"Soumettre"},
+  {k:"moderer",   l:"Modérer"},
+  {k:"publier",   l:"Publier"},
+  {k:"gerer",     l:"Administrer"},
+];
+
+function renderTable() {
+  var tbody = document.getElementById("perms-body");
+  if (!tbody) return;
+  // Lignes = permissions, colonnes = rôles
+  tbody.innerHTML = COLS.map(function(col, ci) {
+    var bg = ci % 2 === 0 ? "var(--beige)" : "var(--beige2)";
+    return "<tr style=\"background:"+bg+"\">"
+      + "<td style=\"padding:10px 16px;font-weight:500;color:var(--encre);border-bottom:1px solid var(--filet);\">" + col.l + "</td>"
+      + ROLES_LIST.map(function(role) {
+          var ok = PERMS_DATA[role.slug] ? PERMS_DATA[role.slug][col.k] : 0;
+          if (role.fixed) {
+            return "<td style=\"text-align:center;padding:10px 16px;border-bottom:1px solid var(--filet);\"><span style=\"color:var(--ok);font-size:1.125rem;\">✓</span></td>";
+          }
+          return "<td style=\"text-align:center;padding:10px 16px;border-bottom:1px solid var(--filet);\">"
+            + "<input type=\"checkbox\" " + (ok?"checked":"") + " "
+            + "onchange=\"togglePerm('"+role.slug+"','"+col.k+"',this.checked)\" "
+            + "style=\"width:16px;height:16px;cursor:pointer;accent-color:var(--accent);\">"
+            + "</td>";
+        }).join("")
+      + "</tr>";
+  }).join("");
+  var statusEl = document.getElementById("save-status");
+  if (statusEl) { statusEl.textContent = "À jour"; statusEl.style.color = "var(--texte3)"; }
+}
+
+function togglePerm(slug, key, val) {
+  if (!PERMS_DATA[slug]) PERMS_DATA[slug] = {};
+  PERMS_DATA[slug][key] = val ? 1 : 0;
+  var statusEl = document.getElementById("save-status");
+  if (statusEl) { statusEl.textContent = "Modifications non enregistrées"; statusEl.style.color = "var(--accent)"; }
+}
+
+window.savePerms = function() {
+  // Sauvegarder dans localStorage pour persistance locale
+  try {
+    localStorage.setItem("permissions_roles", JSON.stringify(PERMS_DATA));
+    var statusEl = document.getElementById("save-status");
+    if (statusEl) { statusEl.textContent = "Sauvegardé ✓"; statusEl.style.color = "var(--ok)"; }
+  } catch(e) { alert("Erreur sauvegarde: " + e.message); }
+};
+
+// Charger les perms sauvegardées
+try {
+  var saved = localStorage.getItem("permissions_roles");
+  if (saved) PERMS_DATA = JSON.parse(saved);
+} catch(e) {}
+</script>
+
+<script type="module">
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+const _app = getApps().length ? getApps()[0] : initializeApp(SITE.firebase);
+const _au = getAuth(_app), _db = getFirestore(_app);
+window._db = _db; window._auth = _au;
+onAuthStateChanged(_au, async function(user) {
+  var el = document.getElementById("topbar-right");
+  if (!user) {
+    if(el) el.innerHTML = "<a href=\"connexion.html\">Connexion</a>";
+    document.getElementById("access-denied").style.display = "block"; return;
+  }
+  try {
+    var snap = await getDoc(doc(_db,"users",user.uid));
+    if (!snap.exists() || snap.data().role !== "super-admin") {
+      document.getElementById("access-denied").style.display = "block"; return;
+    }
+    window.buildBurger(snap.data(), _au, signOut);
+    document.getElementById("main-content").style.display = "block";
+    renderTable();
+  } catch(e) { document.getElementById("access-denied").style.display = "block"; }
+});
+</script>
+</body>
+</html>

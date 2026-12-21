@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accueil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="journal.css">
+<script src="config.js"></script>
+<script src="exemples.js"></script>
+<script src="site.js"></script>
+</head>
+<body>
+<script>SITE.entete(); SITE.titre("");</script>
+
+<main>
+<h1 class="cache" id="h1"></h1>
+<div id="accueil"></div>
+</main>
+
+<script>SITE.pied();</script>
+<script>
+(function () {
+  var S = SITE, z = document.getElementById('accueil');
+  document.getElementById('h1').textContent = S.nom;
+  function classique(l) { // mise en page par défaut : 1 grand article, 2 moyens, 4 petits, puis 6 récents
+    if (!l.length) { z.innerHTML = '<p class="vide">Aucun article publié pour le moment.</p>'; return; }
+    z.innerHTML = S.une(l[0]) + (l.length > 1 ? S.trio(l.slice(1, 7)) : '') + S.lettre() + (l.length > 7 ? '<section><h2 class="sec">Articles récents</h2>' + S.grille(l.slice(7, 13)) + '</section>' : '');
+  }
+  function composee(bandeaux, l) { // mise en page choisie dans « Disposition »
+    var de = function (s) { return s && l.find(function (a) { return a.id === s.id; }); };
+    return bandeaux.map(function (b) {
+      var s = (b.slots || []).map(de);
+      if (b.type === 'type1') return s[0] ? S.une(s[0]) : '';
+      if (b.type === 'type2') return s.some(Boolean) ? S.trio(s) : '';
+      if (b.type === 'type3') return s.some(Boolean) ? '<div class="bande">' + S.grille(s) + '</div>' : '';
+      if (b.type === 'newsletter') return S.lettre();
+      if (b.type === 'pub' && b.pub) return S.pub(b.pub);
+      return '';
+    }).join('');
+  }
+  classique(S.exemplesActifs());
+  S.session();
+  S.base().then(function (b) {
+    if (!b) return;
+    Promise.all([S.articles(), b.f.getDoc(b.f.doc(b.db, 'config', 'disposition')).catch(function () { return null; })]).then(function (r) {
+      var d = r[1] && r[1].exists() ? r[1].data().bandeaux || [] : [], h = d.length ? composee(d, r[0]) : '';
+      if (h) z.innerHTML = h; else classique(r[0]);
+    });
+  });
+})();
+</script>
+</body>
+</html>

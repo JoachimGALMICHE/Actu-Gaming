@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Article</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="journal.css">
+<script src="config.js"></script>
+<script src="exemples.js"></script>
+<script src="site.js"></script>
+</head>
+<body>
+<script>SITE.entete(); SITE.titre("Article");</script>
+
+<main>
+<div id="article"><p class="vide">Chargement de l'article…</p></div>
+<section class="com" id="com" hidden><h2>Commentaires <span id="nbc"></span></h2><div id="ecrire"></div><div id="liste-com"></div></section>
+</main>
+
+<script>SITE.pied();</script>
+<script>
+(function () {
+  var S = SITE, e = S.esc, $ = function (i) { return document.getElementById(i); }, id = new URLSearchParams(location.search).get('id') || '', moi = null, base = null;
+  var html = function (t) { return S.fr(t).replace(/\n/g, '<br>'); };
+  function bloc(b) {
+    var c = b.content;
+    if (b.type === 'text') return '<p>' + html(c) + '</p>';
+    if (b.type === 'title') return '<h2>' + html(c) + '</h2>';
+    if (b.type === 'subtitle') return '<h3>' + html(c) + '</h3>';
+    if (b.type === 'quote') return '<blockquote>«\u00a0' + html(c) + '\u00a0»</blockquote>';
+    if (b.type === 'liste') return '<ul>' + c.map(function (x) { return '<li>' + S.fr(x) + '</li>'; }).join('') + '</ul>';
+    if (b.type === 'separator') return '<hr>';
+    if (b.type === 'image' && S.imageSure(c)) return '<figure><img src="' + e(c) + '" alt="' + e(b.caption) + '">' + (b.caption ? '<figcaption>' + S.fr(b.caption) + '</figcaption>' : '') + '</figure>';
+    if (b.type === 'pub') return S.pub({ titre: b.pubTitre, texte: b.pubTexte, lien: b.pubLien });
+    return '';
+  }
+  function affiche(a, tous) {
+    var r = S.rubriques[a.rubrique], x = tous.filter(function (b) { return b.id !== a.id && (b.genre === a.genre || b.rubrique === a.rubrique); }).sort(function (b, c) { return (c.genre === a.genre) - (b.genre === a.genre); }).slice(0, 4);
+    var f = [['Jeu ou sujet', S.fr(a.jeu)], ['Type', S.types[a.genre] ? '<a href="categorie.html?type=' + a.genre + '">' + e(S.nomType(a.genre)) + '</a>' : ''], ['Note', a.note ? e(a.note) + ' sur 10' : ''], ['Sortie', S.dateFr(a.sortie)], ['Date', S.dateFr(a.evenement)], ['Lieu', e(a.lieu)]].filter(function (l) { return l[1]; });
+    S.titre(a.titre);
+    $('article').innerHTML = '<div class="pl"><article><p class="fil"><a href="index.html">Accueil</a>' + (r ? ' / <a href="categorie.html?cat=' + a.rubrique + '">' + e(r.nom) + '</a>' : '') + '</p><span class="pill">' + e(S.etiquette(a)) + '</span><h1>' + S.fr(a.titre) + '</h1><p class="chapo">' + html(a.chapeau) + '</p>'
+      + '<div class="am meta"><b>' + e(a.auteur || 'La rédaction') + '</b>' + (a.date ? '<span>Publié le ' + S.dateFr(a.date) + '</span>' : '') + (a.duree ? '<span>' + e(a.duree) + ' de lecture</span>' : '') + '<span id="modifier"></span></div>'
+      + '<figure><div class="img r169">' + S.visuel(a) + '</div><figcaption>' + (S.imageSure(a.image) ? S.fr(a.legende) : "Illustration provisoire, à remplacer par une image du jeu.") + '</figcaption></figure>'
+      + (a.conflit ? '<p class="note-c"><b>Lien avec le sujet</b><br>' + html(a.conflit) + '</p>' : '')
+      + '<div class="txt">' + a.blocs.map(bloc).join('') + '</div>' + (a.tags.length ? '<div class="mots">' + a.tags.map(function (t) { return '<span>' + e(t) + '</span>'; }).join('') + '</div>' : '')
+      + '</article><aside><h2 class="lt">En bref</h2><dl class="fiche">' + f.map(function (l) { return '<div><dt>' + l[0] + '</dt><dd>' + l[1] + '</dd></div>'; }).join('') + '</dl>' + (x.length ? '<h2 class="lt">À lire aussi</h2>' + x.map(S.ligne).join('') : '') + '</aside></div>';
+    $('com').hidden = false;
+    if (moi && !S.estExemple(a.id) && (S.peut.moderer.includes(moi.role) || a.soumisPar === moi.uid)) $('modifier').innerHTML = '<a href="creer-article.html?edit=' + encodeURIComponent(a.id) + '">Modifier</a>';
+  }
+  function absent() { $('article').innerHTML = '<div class="page"><h1>Article introuvable</h1><p>Cet article n\'existe pas ou n\'est pas encore publié. <a href="index.html">Retour à l\'accueil</a></p></div>'; }
+
+  function formulaire() {
+    var z = $('ecrire');
+    if (!moi) { z.innerHTML = '<p><a href="connexion.html">Connectez-vous</a> pour laisser un commentaire.</p>'; return; }
+    if (!S.peut.commenter.includes(moi.role)) { z.innerHTML = '<p>Votre compte permet de lire le site. Un administrateur peut vous donner le droit de commenter.</p>'; return; }
+    z.innerHTML = '<form id="fc"><label for="tc">Votre commentaire</label><textarea id="tc" rows="4" maxlength="1000" required></textarea><button class="bouton">Publier le commentaire</button><span id="etat" role="status"></span></form>';
+    $('fc').onsubmit = function (ev) {
+      ev.preventDefault(); var t = $('tc').value.trim(), b = this.querySelector('button'); if (!t) return;
+      b.disabled = true;
+      base.f.addDoc(base.f.collection(base.db, 'comments'), { articleId: id, uid: moi.uid, prenom: moi.prenom, nom: moi.nom, texte: t, createdAt: new Date() })
+        .then(function () { $('tc').value = ''; $('etat').textContent = 'Commentaire publié.'; return commentaires(); })
+        .catch(function (x) { $('etat').textContent = "Le commentaire n'a pas pu être publié : " + x.message; }).then(function () { b.disabled = false; });
+    };
+  }
+  function commentaires() {
+    if (!base) return;
+    return base.f.getDocs(base.f.query(base.f.collection(base.db, 'comments'), base.f.where('articleId', '==', id))).then(function (s) {
+      var l = s.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).sort(function (a, b) { return (a.createdAt && a.createdAt.seconds || 0) - (b.createdAt && b.createdAt.seconds || 0); });
+      $('nbc').textContent = l.length ? '(' + l.length + ')' : '';
+      $('liste-com').innerHTML = l.map(function (c) { return '<div class="un"><b>' + e((c.prenom || '') + ' ' + (c.nom || '')) + '</b> <span class="meta">' + S.dateFr(c.createdAt) + '</span><p>' + e(c.texte) + '</p>' + (moi && (moi.uid === c.uid || S.peut.supprimerCom.includes(moi.role)) ? '<button data-id="' + e(c.id) + '">Supprimer</button>' : '') + '</div>'; }).join('') || '<div class="vide">Aucun commentaire pour le moment.</div>';
+    }).catch(function (x) { console.warn(x); $('liste-com').innerHTML = '<div class="vide">Les commentaires ne sont pas disponibles.</div>'; });
+  }
+  $('liste-com').onclick = function (ev) { var c = ev.target.dataset.id; if (c && confirm('Supprimer ce commentaire ?')) base.f.deleteDoc(base.f.doc(base.db, 'comments', c)).then(commentaires).catch(function (x) { alert('Suppression impossible : ' + x.message); }); };
+
+  var ex = S.exemplesActifs(), a = ex.find(function (x) { return x.id === id; });
+  if (a) affiche(a, ex); else if (!S.relie) absent();
+  formulaire();
+  if (S.relie) Promise.all([S.base(), S.session(), S.articles()]).then(function (r) {
+    base = r[0]; moi = r[1]; var trouve = r[2].find(function (x) { return x.id === id; });
+    if (!base) { if (!a) absent(); return; }
+    return (trouve ? Promise.resolve(trouve) : base.f.getDoc(base.f.doc(base.db, 'articles', id || 'aucun')).then(function (s) { return s.exists() ? S.depuisBase(s.id, s.data()) : null; }).catch(function () { return null; })).then(function (t) {
+      if (!t) return absent(); affiche(t, r[2]); formulaire(); return commentaires();
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubrique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="journal.css">
+<script src="config.js"></script>
+<script src="exemples.js"></script>
+<script src="site.js"></script>
+</head>
+<body>
+<script>SITE.entete(); SITE.titre("Rubrique");</script>
+
+<main>
+<div class="ch"><h1 id="lt"></h1><span class="meta" id="nb" aria-live="polite"></span><p class="excr" id="ld"></p></div>
+<div id="onglets" role="group"></div>
+<div id="rangs"></div>
+</main>
+
+<script>SITE.pied();</script>
+<script>
+(function () {
+  var S = SITE, $ = function (i) { return document.getElementById(i); }, p = new URLSearchParams(location.search);
+  var type = S.types[p.get('type')] ? p.get('type') : '', cat = !type && S.rubriques[p.get('cat')] ? p.get('cat') : '', q = (p.get('q') || '').trim(), filtre = '', tous = [];
+  var plat = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }, mots = plat(q).split(/\s+/).filter(Boolean);
+  var o = type ? S.types[type] : cat ? S.rubriques[cat] : { nom: q ? 'Recherche' : 'Tous les articles', texte: q ? 'Résultats pour « ' + q + ' »' : '' };
+  $('lt').textContent = o.nom; $('ld').innerHTML = S.fr(o.texte); $('q').value = q; S.titre(o.nom);
+  var choix = type ? S.rubriques : S.types;
+  $('onglets').setAttribute('aria-label', type ? 'Filtrer par rubrique' : 'Filtrer par type de jeu');
+  $('onglets').innerHTML = '<button data-k="">Tout</button>' + Object.keys(choix).map(function (k) { return '<button data-k="' + k + '">' + S.esc(choix[k].nom) + '</button>'; }).join('');
+  $('onglets').onclick = function (e) { var k = e.target.dataset.k; if (k == null) return; filtre = k; affiche(); };
+  function affiche() {
+    Array.from($('onglets').children).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.k === filtre); });
+    var l = tous.filter(function (a) {
+      if (type ? a.genre !== type : cat && a.rubrique !== cat) return false;
+      if (filtre && (type ? a.rubrique : a.genre) !== filtre) return false;
+      var t = plat([a.titre, a.jeu, a.chapeau, S.etiquette(a), (a.tags || []).join(' ')].join(' '));
+      return mots.every(function (m) { return t.includes(m); });
+    });
+    var k = cat === 'sorties' ? 'sortie' : cat === 'evenements' ? 'evenement' : '';
+    if (k) l.sort(function (a, b) { return (a[k] || '9') < (b[k] || '9') ? -1 : 1; }); // le plus proche d'abord
+    $('nb').textContent = l.length ? l.length + ' article' + (l.length > 1 ? 's' : '') : 'Aucun article pour ce choix';
+    $('rangs').innerHTML = l.map(S.rang).join('');
+  }
+  tous = S.exemplesActifs(); affiche(); S.session();
+  if (S.relie) S.articles().then(function (l) { tous = l; affiche(); });
+})();
+</script>
+</body>
+</html>
