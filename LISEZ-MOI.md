@@ -11,6 +11,8 @@ Tout est dans `config.js` :
 - `email` : l'adresse affichée sur la page Contact.
 
 Les couleurs et les polices sont au début de `style.css`.
+Palette : orange doux #E8A477, pêche clair #F3D5B8, crème #F5EFE6, brun taupe #887568, brun profond #332D29.
+Polices : Manrope pour les titres, Inter pour les textes, les menus et les boutons.
 
 ## Relier votre base (comptes, articles, commentaires)
 Le site n'est volontairement plus relié à la base de L'Œil d'Euclide. Il lui faut son propre projet.

@@ -17,7 +17,7 @@
   var iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
   /* ---------- En-tête et pied de page ---------- */
-  var LOGO = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 4h28v28H4zM32 32l12 12" stroke-width="1.3"/><circle cx="18" cy="18" r="14" stroke-width="1.3"/><path d="M4 18h28M18 4v28" stroke-width=".8"/></svg>';
+  var LOGO = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 4h28v28H4zM32 32l12 12" stroke-width="2"/><circle cx="18" cy="18" r="14" stroke-width="2"/><path d="M4 18h28M18 4v28" stroke-width="1.2"/></svg>';
   var liens = function (o, p, f) { return Object.keys(o).map(function (k) { return f('categorie.html?' + p + '=' + k, o[k].nom); }).join(''); };
   S.titre = function (t) { document.title = t ? t + ' | ' + S.nom : S.nom; };
   S.entete = function () {
@@ -28,7 +28,7 @@
     var sel = function (id, l, o) { return '<label>' + l + '<select id="' + id + '">' + o.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('') + '</select></label>'; };
     document.write('<a class="saut" href="#contenu">Aller au contenu</a>'
       + '<div id="topbar"><span id="topbar-date"></span><span class="tb"><button type="button" id="bc" aria-expanded="false" aria-controls="confort">Confort de lecture</button><span id="topbar-right"><a href="connexion.html">Connexion</a></span></span></div>'
-      + '<div id="confort" hidden>' + sel('p-police', 'Police du texte', [['', 'Lexend (par défaut)'], ['atk', 'Atkinson Hyperlegible'], ['od', 'OpenDyslexic']])
+      + '<div id="confort" hidden>' + sel('p-police', 'Police du texte', [['', 'Inter (par défaut)'], ['lex', 'Lexend'], ['atk', 'Atkinson Hyperlegible'], ['od', 'OpenDyslexic']])
       + sel('p-taille', 'Taille du texte', [['', 'Normale'], ['1.15', 'Grande'], ['1.3', 'Très grande']]) + sel('p-esp', 'Espacement', [['', 'Normal'], ['1', 'Aéré'], ['2', 'Très aéré']])
       + '<button type="button" id="p-zero">Réinitialiser</button></div>'
       + '<header id="tete"><div class="ht"><div><div class="marque"><a class="marque" href="index.html">' + LOGO + '<span class="nom-site">' + esc(S.nom) + '</span></a>' + (S.nomProvisoire ? '<span class="prov">Nom provisoire</span>' : '') + '</div>'
@@ -46,7 +46,7 @@
   };
 
   /* ---------- Confort de lecture ---------- */
-  var F = { atk: '"Atkinson Hyperlegible",Verdana,sans-serif', od: 'OpenDyslexic,Verdana,sans-serif' }, E = { 1: ['.04em', '.14em', '1.85'], 2: ['.08em', '.24em', '2.05'] };
+  var F = { lex: 'Lexend,Verdana,sans-serif', atk: '"Atkinson Hyperlegible",Verdana,sans-serif', od: 'OpenDyslexic,Verdana,sans-serif' }, E = { 1: ['.04em', '.14em', '1.85'], 2: ['.08em', '.24em', '2.05'] };
   function applique(v) {
     var m = function (k, x) { x ? R.setProperty(k, x) : R.removeProperty(k); };
     m('--corps', F[v[0]]); m('--titre', F[v[0]]); m('--k', v[0] === 'od' ? '.68' : ''); m('font-size', v[1] ? v[1] * 100 + '%' : '');

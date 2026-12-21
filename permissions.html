@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Permissions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Inter:wght@400..600&family=Lexend:wght@400;600&family=Manrope:wght@600..800&display=swap">
 <link rel="stylesheet" href="style.css">
 <script src="config.js"></script>
 <script src="exemples.js"></script>
@@ -17,18 +17,18 @@ body{font-family:var(--corps);background:var(--beige);color:var(--encre);-webkit
 a{color:inherit;text-decoration:none;}
 
 
-.header-badge{font-size:0.875rem;font-weight:500;color:var(--accent);background:var(--pastille);padding:4px 12px;border-radius:2px;}
+.header-badge{font-size:0.875rem;font-weight:600;color:var(--accent);background:var(--pastille);padding:4px 12px;border-radius:2px;}
 
 /* ACCES BLOQUÉ */
 #access-denied{display:none;max-width:480px;margin:80px auto;text-align:center;padding:0 20px;}
 .denied-icon{font-size:2.5rem;margin-bottom:16px;}
-.denied-title{font-family:var(--titre);font-size:2rem;font-weight:300;color:var(--encre);margin-bottom:8px;}
-.denied-sub{font-size:1rem;color:var(--texte3);font-weight:300;line-height:1.6;}
+.denied-title{font-family:var(--titre);font-size:1.6rem;font-weight:700;color:var(--encre);margin-bottom:8px;}
+.denied-sub{font-size:1rem;color:var(--texte3);font-weight:400;line-height:1.6;}
 
 /* LAYOUT */
 .page-wrap{max-width:1200px;margin:0 auto;padding:36px 40px 80px;}
-.page-title{font-family:var(--titre);font-size:2.375rem;font-weight:300;color:var(--encre);margin-bottom:6px;}
-.page-sub{font-size:0.9375rem;color:var(--texte3);font-weight:300;margin-bottom:8px;}
+.page-title{font-family:var(--titre);font-size:1.9rem;font-weight:700;color:var(--encre);margin-bottom:6px;}
+.page-sub{font-size:0.9375rem;color:var(--texte3);font-weight:400;margin-bottom:8px;}
 
 /* BANDEAU AVERTISSEMENT */
 .warn-banner{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;background:var(--att-f);border:1px solid var(--att-b);border-radius:3px;font-size:0.9375rem;color:var(--att);margin-bottom:32px;margin-top:20px;}
@@ -36,8 +36,8 @@ a{color:inherit;text-decoration:none;}
 
 /* BOUTON SAVE */
 .save-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
-.btn-save{background:var(--barre);color:#fff;border:none;padding:9px 24px;font-family:var(--corps);font-size:0.875rem;font-weight:500;cursor:pointer;border-radius:2px;transition:background .2s;}
-.btn-save:hover{background:var(--barre2);}
+.btn-save{background:var(--accent-f);color:var(--sur-orange);border:none;padding:9px 24px;font-family:var(--corps);font-size:0.875rem;font-weight:600;cursor:pointer;border-radius:2px;transition:background .2s;}
+.btn-save:hover{background:var(--orange2);color:var(--sur-orange);}
 .save-status{font-size:0.875rem;color:var(--texte3);}
 
 /* TABLEAU */
@@ -46,14 +46,14 @@ table{width:100%;border-collapse:collapse;min-width:820px;}
 
 /* EN-TÊTES RÔLES */
 thead th{background:var(--barre);color:#fff;padding:0;vertical-align:bottom;}
-thead th:first-child{background:var(--beige2);color:var(--texte3);text-align:left;padding:16px 20px;font-size:0.875rem;font-weight:500;min-width:240px;border-right:1px solid var(--filet2);}
+thead th:first-child{background:var(--beige2);color:var(--texte3);text-align:left;padding:16px 20px;font-size:0.875rem;font-weight:600;min-width:240px;border-right:1px solid var(--filet2);}
 .role-th{padding:14px 10px 10px;text-align:center;border-right:1px solid rgba(255,255,255,.12);min-width:110px;}
 .role-th:last-child{border-right:none;}
-.role-name{font-size:0.875rem;font-weight:500;display:block;margin-bottom:4px;}
-.role-badge{font-size:0.875rem;font-weight:300;opacity:.7;display:block;}
+.role-name{font-size:0.875rem;font-weight:600;display:block;margin-bottom:4px;}
+.role-badge{font-size:0.875rem;font-weight:400;opacity:.7;display:block;}
 
 /* GROUPES */
-.group-row td{background:var(--beige2);padding:10px 20px;font-size:0.875rem;font-weight:500;color:var(--accent);border-top:2px solid var(--filet2);border-bottom:1px solid var(--filet);}
+.group-row td{background:var(--beige2);padding:10px 20px;font-size:0.875rem;font-weight:600;color:var(--accent);border-top:2px solid var(--filet2);border-bottom:1px solid var(--filet);}
 
 /* LIGNES PERMISSIONS */
 tbody tr.perm-row{border-bottom:1px solid var(--filet);}
@@ -61,7 +61,7 @@ tbody tr.perm-row:last-child{border-bottom:none;}
 tbody tr.perm-row:hover{background:var(--beige2);}
 
 td.perm-label{padding:12px 20px;font-size:0.9375rem;color:var(--encre);font-weight:400;border-right:1px solid var(--filet);vertical-align:middle;}
-td.perm-label .perm-desc{font-size:0.875rem;color:var(--texte3);font-weight:300;margin-top:2px;}
+td.perm-label .perm-desc{font-size:0.875rem;color:var(--texte3);font-weight:400;margin-top:2px;}
 
 td.perm-cell{text-align:center;padding:10px;border-right:1px solid var(--filet);vertical-align:middle;}
 td.perm-cell:last-child{border-right:none;}
@@ -83,7 +83,7 @@ td.perm-cell:last-child{border-right:none;}
 .leg-locked{background:var(--beige3);opacity:.4;}
 
 /* TOAST */
-#toast{position:fixed;bottom:28px;right:28px;background:var(--barre);color:#fff;padding:12px 20px;border-radius:3px;font-size:0.9375rem;font-weight:500;opacity:0;transition:opacity .3s;pointer-events:none;z-index:100;}
+#toast{position:fixed;bottom:28px;right:28px;background:var(--barre);color:#fff;padding:12px 20px;border-radius:3px;font-size:0.9375rem;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:100;}
 #toast.show{opacity:1;}
 
 
@@ -123,7 +123,7 @@ td.perm-cell:last-child{border-right:none;}
 
   <div class="save-bar" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
     <p class="save-status" id="save-status" style="font-size:0.875rem;color:var(--texte3);">Chargement…</p>
-    <button onclick="window.savePerms()" style="background:var(--barre);color:#fff;border:none;padding:8px 20px;font-size:0.875rem;font-weight:500;cursor:pointer;border-radius:2px;font-family:var(--corps);">Enregistrer</button>
+    <button onclick="window.savePerms()" style="background:var(--accent-f);color:var(--sur-orange);border:none;padding:8px 20px;font-size:0.875rem;font-weight:600;cursor:pointer;border-radius:2px;font-family:var(--corps);">Enregistrer</button>
   </div>
 
   <div class="table-wrap">
@@ -131,12 +131,12 @@ td.perm-cell:last-child{border-right:none;}
       <thead>
         <tr>
           <th style="text-align:left;padding:12px 16px;font-size:0.875rem;color:var(--texte3);border-bottom:2px solid var(--filet);min-width:180px;">Permission</th>
-          <th style="text-align:center;padding:14px 16px;font-size:0.9375rem;font-weight:500;color:#fff;background:var(--barre);border-bottom:2px solid var(--encre);">Super-admin</th>
-          <th style="text-align:center;padding:14px 16px;font-size:0.9375rem;font-weight:500;color:#fff;background:var(--barre);border-bottom:2px solid var(--encre);">Mod. rédaction</th>
-          <th style="text-align:center;padding:14px 16px;font-size:0.9375rem;font-weight:500;color:#fff;background:var(--barre);border-bottom:2px solid var(--encre);">Rédacteur</th>
-          <th style="text-align:center;padding:14px 16px;font-size:0.9375rem;font-weight:500;color:#fff;background:var(--barre);border-bottom:2px solid var(--encre);">Mod. commentaires</th>
-          <th style="text-align:center;padding:14px 16px;font-size:0.9375rem;font-weight:500;color:#fff;background:var(--barre);border-bottom:2px solid var(--encre);">Lecteur-comment.</th>
-          <th style="text-align:center;padding:14px 16px;font-size:0.9375rem;font-weight:500;color:#fff;background:var(--barre);border-bottom:2px solid var(--encre);">Lecteur</th>
+          <th style="text-align:center;padding:14px 16px;font-size:0.9375rem;font-weight:600;color:#fff;background:var(--barre);border-bottom:2px solid var(--encre);">Super-admin</th>
+          <th style="text-align:center;padding:14px 16px;font-size:0.9375rem;font-weight:600;color:#fff;background:var(--barre);border-bottom:2px solid var(--encre);">Mod. rédaction</th>
+          <th style="text-align:center;padding:14px 16px;font-size:0.9375rem;font-weight:600;color:#fff;background:var(--barre);border-bottom:2px solid var(--encre);">Rédacteur</th>
+          <th style="text-align:center;padding:14px 16px;font-size:0.9375rem;font-weight:600;color:#fff;background:var(--barre);border-bottom:2px solid var(--encre);">Mod. commentaires</th>
+          <th style="text-align:center;padding:14px 16px;font-size:0.9375rem;font-weight:600;color:#fff;background:var(--barre);border-bottom:2px solid var(--encre);">Lecteur-comment.</th>
+          <th style="text-align:center;padding:14px 16px;font-size:0.9375rem;font-weight:600;color:#fff;background:var(--barre);border-bottom:2px solid var(--encre);">Lecteur</th>
         </tr>
       </thead>
       <tbody id="perms-body"></tbody>
@@ -186,7 +186,7 @@ function renderTable() {
   tbody.innerHTML = COLS.map(function(col, ci) {
     var bg = ci % 2 === 0 ? "var(--beige)" : "var(--beige2)";
     return "<tr style=\"background:"+bg+"\">"
-      + "<td style=\"padding:10px 16px;font-weight:500;color:var(--encre);border-bottom:1px solid var(--filet);\">" + col.l + "</td>"
+      + "<td style=\"padding:10px 16px;font-weight:600;color:var(--encre);border-bottom:1px solid var(--filet);\">" + col.l + "</td>"
       + ROLES_LIST.map(function(role) {
           var ok = PERMS_DATA[role.slug] ? PERMS_DATA[role.slug][col.k] : 0;
           if (role.fixed) {

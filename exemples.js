@@ -23,7 +23,7 @@ window.EXEMPLES = [
 /* Images provisoires : un paysage par type de jeu, affiché quand un article n'a pas d'image. */
 (function(){
 let uid=0;
-const TONS=[['#efd3b3','#dcae88','#b97f5f','#7d4c3c','#432a26'],['#dfe0d8','#b9c0bb','#8d9a9a','#5b6b70','#2f3b41'],['#f0dcc0','#d9bd95','#b09168','#77604a','#40332c'],['#ecc9b0','#cf9a80','#a06a5e','#694350','#382833']];
+const TONS=[['#F5EFE6','#F3D5B8','#E8A477','#887568','#332D29'],['#F5EFE6','#dccfc1','#b5a598','#887568','#332D29'],['#F3D5B8','#e3bb96','#b98f70','#74604f','#332D29'],['#F5EFE6','#E8A477','#c08763','#7d6656','#332D29']];
 window.paysage=function(a){
  let n=window.EXEMPLES.findIndex(e=>e.id===a.id);if(n<0)n=[...String(a.id)].reduce((s,c)=>s+c.charCodeAt(0),0)%40;const c=TONS[(n+(n>>2))%4],id='s'+uid++;let x=n*911+77;const r=()=>(x=x*16807%2147483647)/2147483647;
  const mont=(y,h,f,p)=>{let d='M0 400',X=0;while(X<620){d+=`L${X|0} ${y-r()*h|0}`;X+=p*(.6+r()*.8)}return `<path d="${d}L620 400z" fill="${f}"/>`};
