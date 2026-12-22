@@ -33,6 +33,21 @@
 <p><button class="bouton" id="importer">Importer</button></p>
 </div>
 <p id="etat-import" role="status"></p>
+<h2>Envoyer sur GitHub</h2>
+<p>Envoie les fichiers sur votre dépôt GitHub en une seule fois. La clé reste dans cette page : elle n'est enregistrée nulle part et disparaît quand vous fermez l'onglet.</p>
+<form id="gh" autocomplete="off">
+<div class="champ"><label for="gh-cle">Clé GitHub</label><input id="gh-cle" type="password" required spellcheck="false" placeholder="github_pat_…"></div>
+<div class="champ"><label for="gh-depot">Nom du dépôt</label><input id="gh-depot" type="text" required spellcheck="false" placeholder="Actu-Gaming"></div>
+<h3>Les fichiers du site</h3>
+<p>Décompressez la nouvelle version du site sur votre ordinateur, puis choisissez son dossier. Tous ses fichiers sont envoyés, en remplaçant ceux du même nom.</p>
+<p><label class="bouton" for="gh-dossier" style="cursor:pointer">Choisir le dossier du site</label><input type="file" id="gh-dossier" webkitdirectory multiple hidden></p>
+<p id="gh-liste" class="meta"></p>
+<p><button type="button" class="bouton" id="gh-site">Envoyer les fichiers du site</button></p>
+<h3>La sauvegarde du contenu</h3>
+<p>Envoie l'export du contenu dans le dossier <b>sauvegardes</b> du dépôt. Il contient les e-mails des membres : l'envoi est refusé si le dépôt est public.</p>
+<p><button type="button" class="bouton" id="gh-sauve">Envoyer la sauvegarde</button></p>
+<p id="etat-gh" role="status"></p>
+</form>
 </div>
 </div>
 </main>
@@ -60,20 +75,89 @@
     if (!base || !moi || moi.role !== 'super-admin') return;
     $('refus').hidden = true; $('outils').hidden = false;
   });
-  $('exporter').onclick = function () {
-    var b = this, sortie = { format: 'levelup', version: 1, site: S.nom, exporteLe: new Date().toISOString(), collections: {} };
-    b.disabled = true; $('etat-export').textContent = 'Export en cours…';
-    Object.keys(COLL).reduce(function (suite, c) {
+  function construire() {
+    var sortie = { format: 'levelup', version: 1, site: S.nom, exporteLe: new Date().toISOString(), collections: {} };
+    return Object.keys(COLL).reduce(function (suite, c) {
       return suite.then(function () {
         return base.f.getDocs(base.f.collection(base.db, c)).then(function (s) {
           sortie.collections[c] = {}; s.docs.forEach(function (d) { sortie.collections[c][d.id] = versFichier(d.data()); });
         });
       });
-    }, Promise.resolve()).then(function () {
+    }, Promise.resolve()).then(function () { return sortie; });
+  }
+  $('exporter').onclick = function () {
+    var b = this; b.disabled = true; $('etat-export').textContent = 'Export en cours…';
+    construire().then(function (sortie) {
       var nom = 'levelup-sauvegarde-' + new Date().toLocaleDateString('fr-CA') + '.json';
       var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(sortie, null, 1)], { type: 'application/json' })); a.download = nom; document.body.appendChild(a); a.click(); a.remove();
       $('etat-export').textContent = 'Export terminé : ' + Object.keys(COLL).map(function (c) { return Object.keys(sortie.collections[c]).length + ' ' + COLL[c].toLowerCase(); }).join(', ') + '. Fichier : ' + nom;
     }).catch(function (e) { $('etat-export').textContent = "L'export a échoué : " + e.message; }).then(function () { b.disabled = false; });
+  };
+
+  // ---------- Envoi sur GitHub : la clé n'est jamais enregistrée, elle part seulement vers api.github.com ----------
+  var dossier = [];
+  function api(cle, chemin, methode, corps) {
+    return fetch('https://api.github.com' + chemin, { method: methode || 'GET', headers: { Authorization: 'Bearer ' + cle, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, body: corps ? JSON.stringify(corps) : undefined })
+      .then(function (r) {
+        if (r.ok) return r.json();
+        var m = { 401: 'clé refusée : vérifiez-la, ou elle a peut-être expiré', 403: "la clé n'a pas le droit d'écrire dans ce dépôt", 404: 'dépôt introuvable, ou la clé n’y a pas accès', 409: 'le dépôt est vide : ajoutez-y d’abord un fichier sur GitHub', 422: 'GitHub a refusé un fichier' }[r.status];
+        throw new Error(m || 'erreur GitHub ' + r.status);
+      });
+  }
+  function enBase64(buf) { var o = '', b = new Uint8Array(buf); for (var i = 0; i < b.length; i += 32768) o += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(o); }
+  function depot(cle) {
+    var n = $('gh-depot').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/+$/, '');
+    if (!/^[\w.-]+(\/[\w.-]+)?$/.test(n)) return Promise.reject(new Error('nom de dépôt invalide'));
+    if (n.indexOf('/') > 0) return Promise.resolve(n);
+    return api(cle, '/user').then(function (u) { return u.login + '/' + n; });
+  }
+  async function envoyer(fichiers, message, prive) {
+    var cle = $('gh-cle').value.trim(), etat = $('etat-gh');
+    if (!cle) throw new Error('collez la clé GitHub');
+    var d = await depot(cle), r = await api(cle, '/repos/' + d);
+    if (prive && !r.private) throw new Error("le dépôt est public : la sauvegarde contient les e-mails des membres. Utilisez un dépôt privé");
+    var br = r.default_branch, ref = await api(cle, '/repos/' + d + '/git/ref/heads/' + br), com = await api(cle, '/repos/' + d + '/git/commits/' + ref.object.sha), arbre = [];
+    for (var i = 0; i < fichiers.length; i++) {
+      etat.textContent = 'Envoi : ' + (i + 1) + ' sur ' + fichiers.length + ' fichiers…';
+      var bl = await api(cle, '/repos/' + d + '/git/blobs', 'POST', { content: fichiers[i].b64, encoding: 'base64' });
+      arbre.push({ path: fichiers[i].chemin, mode: '100644', type: 'blob', sha: bl.sha });
+    }
+    var t = await api(cle, '/repos/' + d + '/git/trees', 'POST', { base_tree: com.tree.sha, tree: arbre });
+    if (t.sha === com.tree.sha) return 'Rien à envoyer : les fichiers sont déjà à jour sur ' + d + '.';
+    var c = await api(cle, '/repos/' + d + '/git/commits', 'POST', { message: message, tree: t.sha, parents: [com.sha] });
+    await api(cle, '/repos/' + d + '/git/refs/heads/' + br, 'PATCH', { sha: c.sha });
+    return 'Envoyé sur ' + d + ' : ' + fichiers.length + (fichiers.length > 1 ? ' fichiers' : ' fichier') + '. Le site en ligne sera à jour dans une ou deux minutes.';
+  }
+  function lancer(bouton, prepare, message, prive) {
+    var etat = $('etat-gh'); if (!$('gh').reportValidity()) return;
+    bouton.disabled = true; etat.textContent = 'Préparation…';
+    Promise.resolve().then(prepare).then(function (f) { return envoyer(f, message, prive); })
+      .then(function (m) { etat.textContent = m; }, function (e) { etat.textContent = "L'envoi a échoué : " + e.message + '.'; })
+      .then(function () { bouton.disabled = false; });
+  }
+  $('gh').onsubmit = function (e) { e.preventDefault(); };
+  $('gh-dossier').onchange = function () {
+    // le premier niveau est le nom du dossier choisi : il est retiré du chemin
+    dossier = Array.from(this.files).filter(function (f) { var c = f.webkitRelativePath || f.name; return !/(^|\/)(\.git|node_modules)\//.test(c) && !/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(c); });
+    $('gh-liste').textContent = dossier.length ? dossier.length + ' fichiers prêts, dont ' + dossier.filter(function (f) { return /\.html$/.test(f.name); }).length + ' pages.' : 'Ce dossier est vide.';
+  };
+  $('gh-site').onclick = function () {
+    if (!dossier.length) { $('etat-gh').textContent = "Choisissez d'abord le dossier du site."; return; }
+    if (!dossier.some(function (f) { return /^[^/]+\/index\.html$/.test(f.webkitRelativePath || '') || f.name === 'index.html'; })) { $('etat-gh').textContent = "Ce dossier ne contient pas index.html : choisissez le dossier du site lui-même."; return; }
+    lancer(this, function () {
+      return Promise.all(dossier.map(function (f) {
+        var c = (f.webkitRelativePath || f.name).split('/'); if (c.length > 1) c.shift();
+        return f.arrayBuffer().then(function (b) { return { chemin: c.join('/'), b64: enBase64(b) }; });
+      }));
+    }, 'Mise à jour du site depuis la page Sauvegarde', false);
+  };
+  $('gh-sauve').onclick = function () {
+    lancer(this, function () {
+      return construire().then(function (s) {
+        var t = new TextEncoder().encode(JSON.stringify(s, null, 1));
+        return [{ chemin: 'sauvegardes/levelup-sauvegarde-' + new Date().toLocaleDateString('fr-CA') + '.json', b64: enBase64(t.buffer) }];
+      });
+    }, 'Sauvegarde du contenu du ' + new Date().toLocaleDateString('fr-FR'), true);
   };
   $('fichier').onchange = function () {
     var f = this.files[0]; if (!f) return; $('etat-import').textContent = ''; $('apercu').hidden = true;
