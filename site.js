@@ -72,7 +72,7 @@
     var l = function (h, t) { return '<a href="' + h + '">' + t + '</a>'; }, m = l('profil.html', 'Mon profil');
     if (S.peut.ecrire.includes(p.role)) m += l('creer-article.html', 'Créer un article') + l('auteurs.html', 'Base auteurs');
     if (S.peut.moderer.includes(p.role)) m += l('moderation.html', 'Modération') + l('disposition.html', 'Disposition') + l('pubs.html', 'Publicités');
-    if (p.role === 'super-admin') m += l('gestion-comptes.html', 'Comptes') + l('permissions.html', 'Permissions');
+    if (p.role === 'super-admin') m += l('gestion-comptes.html', 'Comptes') + l('permissions.html', 'Permissions') + l('sauvegarde.html', 'Sauvegarde');
     el.innerHTML = '<button type="button" id="bm" aria-expanded="false" aria-controls="menu-compte">' + esc(p.prenom + ' ' + p.nom) + ' <span aria-hidden="true">▾</span></button><div id="menu-compte" hidden><p>' + esc(S.roles[p.role] || p.role) + '</p>' + m + '<button type="button" id="deco">Déconnexion</button></div>';
     var b = $('bm'), d = $('menu-compte'), ouvre = function (o) { d.hidden = !o; b.setAttribute('aria-expanded', o); };
     b.onclick = function () { ouvre(d.hidden); };
@@ -128,7 +128,7 @@
   var tit = S.tit = function (a, h) { return '<' + h + '><a href="' + url(a) + '">' + S.fr(a.titre) + '</a></' + h + '>'; };
   var et = function (a) { return esc(S.etiquette(a)); }, meta = function (a) { return '<p class="meta">' + S.info(a) + '</p>'; };
   S.ligne = function (a) { return '<div class="li"><p class="rub">' + et(a) + '</p>' + tit(a, 'h3') + meta(a) + '</div>'; };
-  S.une = function (a) { return '<section class="hero"><div><p class="rub cat">' + et(a) + '</p>' + tit(a, 'h2') + '<p class="excr">' + S.fr(a.chapeau) + '</p><p class="meta"><b>' + S.info(a) + '</b>' + (a.auteur ? ', par ' + esc(a.auteur) : '') + '</p></div>' + img(a, 'r43') + '</section>'; };
+  S.une = function (a) { return '<section class="hero"><div><p class="rub cat">' + et(a) + '</p>' + tit(a, 'h2') + '<p class="excr">' + S.fr(a.chapeau) + '</p><p class="meta"><b>' + S.info(a) + '</b>' + (a.auteur ? ', par ' + esc(a.auteur) : '') + '</p></div>' + img(a, 'r32') + '</section>'; };
   S.trio = function (l) {
     var g = function (a) { return a ? '<div>' + img(a, 'r32') + '<span class="pill">' + et(a) + '</span>' + tit(a, 'h3') + '<p class="excr">' + S.fr(a.chapeau) + '</p>' + meta(a) + '</div>' : '<div></div>'; };
     return '<section class="tiers">' + g(l[0]) + g(l[1]) + '<div><h2 class="lt">À lire aussi</h2>' + l.slice(2).filter(Boolean).map(S.ligne).join('') + '</div></section>';

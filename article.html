@@ -43,7 +43,7 @@
     S.titre(a.titre);
     $('article').innerHTML = '<div class="pl"><article><p class="fil"><a href="index.html">Accueil</a>' + (r ? ' / <a href="categorie.html?cat=' + a.rubrique + '">' + e(r.nom) + '</a>' : '') + '</p><span class="pill">' + e(S.etiquette(a)) + '</span><h1>' + S.fr(a.titre) + '</h1><p class="chapo">' + html(a.chapeau) + '</p>'
       + '<div class="am meta"><b>' + e(a.auteur || 'La rédaction') + '</b>' + (a.date ? '<span>Publié le ' + S.dateFr(a.date) + '</span>' : '') + (a.duree ? '<span>' + e(a.duree) + ' de lecture</span>' : '') + '<span id="modifier"></span></div>'
-      + '<figure><div class="img r169">' + S.visuel(a) + '</div><figcaption>' + (S.imageSure(a.image) ? S.fr(a.legende) : "Illustration provisoire, à remplacer par une image du jeu.") + '</figcaption></figure>'
+      + '<figure><div class="img r32">' + S.visuel(a) + '</div><figcaption>' + (S.imageSure(a.image) ? S.fr(a.legende) : "Illustration provisoire, à remplacer par une image du jeu.") + '</figcaption></figure>'
       + (a.conflit ? '<p class="note-c"><b>Lien avec le sujet</b><br>' + html(a.conflit) + '</p>' : '')
       + '<div class="txt">' + a.blocs.map(bloc).join('') + '</div>' + (a.tags.length ? '<div class="mots">' + a.tags.map(function (t) { return '<span>' + e(t) + '</span>'; }).join('') + '</div>' : '')
       + '</article><aside><h2 class="lt">En bref</h2><dl class="fiche">' + f.map(function (l) { return '<div><dt>' + l[0] + '</dt><dd>' + l[1] + '</dd></div>'; }).join('') + '</dl>' + (x.length ? '<h2 class="lt">À lire aussi</h2>' + x.map(S.ligne).join('') : '') + '</aside></div>';

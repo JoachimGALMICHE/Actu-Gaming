@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sauvegarde</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Inter:wght@400..600&family=Lexend:wght@400;600&family=Manrope:wght@600..800&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="journal.css">
+<script src="config.js"></script>
+<script src="exemples.js"></script>
+<script src="site.js"></script>
+</head>
+<body>
+<script>SITE.entete(); SITE.titre("Sauvegarde");</script>
+
+<main>
+<div class="page txt">
+<h1>Sauvegarde</h1>
+<div id="refus"><p>Cette page est réservée au super-administrateur. <a href="connexion.html">Se connecter</a></p></div>
+<div id="outils" hidden>
+<h2>Exporter</h2>
+<p>Télécharge tout le contenu de la base dans un fichier : articles, commentaires, auteurs, publicités, disposition de l'accueil et fiches des comptes. Gardez ce fichier en lieu sûr : il contient les adresses e-mail des membres.</p>
+<p><button class="bouton" id="exporter">Exporter le contenu</button></p>
+<p id="etat-export" role="status"></p>
+<h2>Importer</h2>
+<p>Recharge un fichier exporté. Les documents du fichier sont ajoutés ou remplacent ceux qui portent le même identifiant. Rien d'autre n'est supprimé.</p>
+<p><label class="bouton" for="fichier" style="cursor:pointer">Choisir un fichier</label><input type="file" id="fichier" accept=".json,application/json" hidden></p>
+<div id="apercu" hidden>
+<p id="resume"></p>
+<fieldset class="champ" style="border:0"><legend>Que faut-il importer ?</legend><div id="choix"></div></fieldset>
+<p><button class="bouton" id="importer">Importer</button></p>
+</div>
+<p id="etat-import" role="status"></p>
+</div>
+</div>
+</main>
+
+<script>SITE.pied();</script>
+<script>
+(function () {
+  var S = SITE, $ = function (i) { return document.getElementById(i); }, base = null, donnees = null;
+  var COLL = { articles: 'Articles', comments: 'Commentaires', auteurs: 'Auteurs', pubs: 'Publicités', config: "Disposition de l'accueil", users: 'Fiches des comptes' };
+  // Les dates Firestore deviennent du texte dans le fichier, puis redeviennent des dates à l'import.
+  function versFichier(v) {
+    if (v && typeof v.toDate === 'function') return { __date: v.toDate().toISOString() };
+    if (Array.isArray(v)) return v.map(versFichier);
+    if (v && typeof v === 'object') { var o = {}; Object.keys(v).forEach(function (k) { o[k] = versFichier(v[k]); }); return o; }
+    return v;
+  }
+  function depuisFichier(v) {
+    if (v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 1 && typeof v.__date === 'string') return new Date(v.__date);
+    if (Array.isArray(v)) return v.map(depuisFichier);
+    if (v && typeof v === 'object') { var o = {}; Object.keys(v).forEach(function (k) { o[k] = depuisFichier(v[k]); }); return o; }
+    return v;
+  }
+  Promise.all([S.base(), S.session()]).then(function (r) {
+    base = r[0]; var moi = r[1];
+    if (!base || !moi || moi.role !== 'super-admin') return;
+    $('refus').hidden = true; $('outils').hidden = false;
+  });
+  $('exporter').onclick = function () {
+    var b = this, sortie = { format: 'levelup', version: 1, site: S.nom, exporteLe: new Date().toISOString(), collections: {} };
+    b.disabled = true; $('etat-export').textContent = 'Export en cours…';
+    Object.keys(COLL).reduce(function (suite, c) {
+      return suite.then(function () {
+        return base.f.getDocs(base.f.collection(base.db, c)).then(function (s) {
+          sortie.collections[c] = {}; s.docs.forEach(function (d) { sortie.collections[c][d.id] = versFichier(d.data()); });
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      var nom = 'levelup-sauvegarde-' + new Date().toLocaleDateString('fr-CA') + '.json';
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(sortie, null, 1)], { type: 'application/json' })); a.download = nom; document.body.appendChild(a); a.click(); a.remove();
+      $('etat-export').textContent = 'Export terminé : ' + Object.keys(COLL).map(function (c) { return Object.keys(sortie.collections[c]).length + ' ' + COLL[c].toLowerCase(); }).join(', ') + '. Fichier : ' + nom;
+    }).catch(function (e) { $('etat-export').textContent = "L'export a échoué : " + e.message; }).then(function () { b.disabled = false; });
+  };
+  $('fichier').onchange = function () {
+    var f = this.files[0]; if (!f) return; $('etat-import').textContent = ''; $('apercu').hidden = true;
+    f.text().then(function (t) {
+      var d = JSON.parse(t);
+      if (d.format !== 'levelup' || !d.collections) throw new Error("ce fichier n'est pas une sauvegarde du site");
+      donnees = d;
+      $('resume').textContent = 'Fichier du ' + new Date(d.exporteLe).toLocaleString('fr-FR') + '.';
+      $('choix').innerHTML = Object.keys(COLL).filter(function (c) { return d.collections[c]; }).map(function (c) {
+        return '<label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" value="' + c + '"' + (c === 'users' ? '' : ' checked') + '> ' + COLL[c] + ' (' + Object.keys(d.collections[c]).length + ')' + (c === 'users' ? " : remplace les rôles actuels, ne crée pas les mots de passe" : '') + '</label>';
+      }).join('');
+      $('apercu').hidden = false;
+    }).catch(function (e) { $('etat-import').textContent = 'Fichier illisible : ' + e.message; });
+  };
+  $('importer').onclick = function () {
+    var cs = Array.from($('choix').querySelectorAll('input:checked')).map(function (i) { return i.value; }), b = this;
+    if (!cs.length) { $('etat-import').textContent = 'Cochez au moins un élément à importer.'; return; }
+    var liste = []; cs.forEach(function (c) { Object.keys(donnees.collections[c]).forEach(function (id) { liste.push([c, id]); }); });
+    if (!confirm('Importer ' + liste.length + ' documents ? Ceux qui ont le même identifiant seront remplacés.')) return;
+    b.disabled = true; var fait = 0, rate = [];
+    liste.reduce(function (suite, x) {
+      return suite.then(function () {
+        return base.f.setDoc(base.f.doc(base.db, x[0], x[1]), depuisFichier(donnees.collections[x[0]][x[1]]))
+          .catch(function (e) { rate.push(COLL[x[0]] + ' ' + x[1] + ' (' + e.message + ')'); })
+          .then(function () { fait++; $('etat-import').textContent = 'Import : ' + fait + ' sur ' + liste.length + '…'; });
+      });
+    }, Promise.resolve()).then(function () {
+      $('etat-import').textContent = 'Import terminé : ' + (fait - rate.length) + ' documents enregistrés' + (rate.length ? ', ' + rate.length + ' refusés : ' + rate.slice(0, 5).join(' ; ') : '.');
+      b.disabled = false;
+    });
+  };
+})();
+</script>
+</body>
+</html>

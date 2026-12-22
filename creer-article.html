@@ -605,7 +605,7 @@ function makeBlockEl(block, idx) {
         reader.onload = function(ev) {
           var img = new Image(); img.onload = function() {
             var cv = document.createElement('canvas');
-            var mW=800, w=img.width, h=img.height;
+            var mW=1200, w=img.width, h=img.height;
             if(w>mW){h=Math.round(h*mW/w);w=mW;}
             cv.width=w; cv.height=h;
             cv.getContext('2d').drawImage(img,0,0,w,h);
@@ -659,11 +659,13 @@ window.handleTitreImg = function(e) {
     var img = new Image();
     img.onload = function() {
       var cv = document.createElement('canvas');
-      var maxW = 600, w = img.width, h = img.height;
-      if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+      // Image principale : recadrée au centre au format 3:2, puis ramenée à 1200 × 800 au plus.
+      var r = 3 / 2, sw = img.width, sh = img.height, sx = 0, sy = 0;
+      if (sw / sh > r) { sx = (sw - sh * r) / 2; sw = sh * r; } else { sy = (sh - sw / r) / 2; sh = sw / r; }
+      var w = Math.min(1200, Math.round(sw)), h = Math.round(w / r);
       cv.width = w; cv.height = h;
-      cv.getContext('2d').drawImage(img, 0, 0, w, h);
-      var q = 0.65, data = cv.toDataURL('image/jpeg', q);
+      cv.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+      var q = 0.82, data = cv.toDataURL('image/jpeg', q);
       while (data.length > 800000 && q > 0.2) { q -= 0.1; data = cv.toDataURL('image/jpeg', q); }
       titreImgData = data;
       var el = document.getElementById('titre-img-el');
