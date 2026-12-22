@@ -18,6 +18,7 @@ window.SITE = {
     avis:         { nom: "Tests & Avis", un: "Test & avis", texte: "Nos tests, avec une note et un point sur l'accessibilité de chaque jeu." },
     evenements:   { nom: "Événements", un: "Événement", texte: "Salons, saisons en jeu et rendez-vous de communauté." },
     decouvertes:  { nom: "Découvertes", un: "Découverte", texte: "Des jeux moins connus qui méritent un détour." },
+    societe:      { nom: "Jeu & Société", un: "Jeu & société", texte: "L'actualité du monde vue à travers les jeux : écologie, travail, mémoire, santé…" },
     dossiers:     { nom: "Dossiers", un: "Dossier", texte: "Un sujet exploré en profondeur, à lire tranquillement." }
   },
 
