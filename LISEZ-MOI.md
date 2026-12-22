@@ -47,9 +47,3 @@ Avec les outils Firebase installés, lancez dans ce dossier :
 - « Mot de passe oublié » et « Se souvenir de moi » : déjà inactifs dans le site d'origine
 - Les conditions d'utilisation et la politique de confidentialité : à rédiger avant d'ouvrir les inscriptions
 
-## Envoyer sur GitHub depuis le site
-Dans la page Sauvegarde, la section « Envoyer sur GitHub » envoie les fichiers sans passer par l'interface de GitHub.
-1. Sur GitHub : Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token.
-2. Repository access : Only select repositories, puis votre dépôt. Permissions : Contents, Read and write. Choisissez une expiration courte.
-3. Collez la clé et le nom du dépôt dans la page. La clé n'est enregistrée nulle part.
-Les fichiers supprimés du dossier ne sont pas supprimés sur GitHub : faites-le à la main si besoin.
